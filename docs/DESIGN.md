@@ -8,6 +8,8 @@ A personal finance tracker that allows registered users to record expenses/incom
 | Business | Node.js, Express, Zod, JWT, bcrypt | Controllers, middleware, validation, record services and access rules |
 | Data | SQLite on persistent Railway volume, Drizzle ORM, prepared SQL | Entity mapping, FK integrity, CRUD, aggregate reporting |
 
+**UI decision (Gap 13).** Keep the existing React controls, custom CSS, Lucide icons and Recharts. The project owner approved retaining these components because the UI library is a recommendation. This preserves the illustrated theme, RTL layout and existing interaction patterns without a second styling system.
+
 SQLite is the existing deployed relational database; the course's example stack uses MySQL/PostgreSQL. SQLite is retained to avoid a destructive migration. Core record commands and individual reads use Drizzle ORM; aggregate and list queries use parameterized SQL.
 
 ```mermaid
