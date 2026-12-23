@@ -1,6 +1,7 @@
+import Database from "better-sqlite3";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openDatabase } from "../src/db.js";
@@ -35,6 +36,28 @@ test("reopening legacy goal data twice preserves amounts and IDs", () => {
           target_date: null,
         },
       );
+    }
+    const folders = readdirSync(dir).filter((name) =>
+      name.startsWith(".moneta-before-deadlines-"),
+    );
+    assert.equal(folders.length, 1);
+    const snapshot = new Database(join(dir, folders[0], "snapshot.db"), {
+      readonly: true,
+    });
+    try {
+      assert.equal(
+        snapshot
+          .prepare("SELECT saved_cents FROM savings_goals WHERE id=9")
+          .get().saved_cents,
+        125,
+      );
+      assert.ok(
+        !snapshot
+          .pragma("table_info(savings_goals)")
+          .some((c) => c.name === "target_date"),
+      );
+    } finally {
+      snapshot.close();
     }
   } finally {
     db.close();

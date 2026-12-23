@@ -2,235 +2,236 @@ TAP version 13
 # Subtest: health
 ok 1 - health
   ---
-  duration_ms: 23.376563
+  duration_ms: 20.771075
   type: 'test'
   ...
 # Subtest: registration and validation
 ok 2 - registration and validation
   ---
-  duration_ms: 377.642818
+  duration_ms: 360.17912
   type: 'test'
   ...
 # Subtest: correct and incorrect password login
 ok 3 - correct and incorrect password login
   ---
-  duration_ms: 686.288579
+  duration_ms: 738.783714
   type: 'test'
   ...
 # Subtest: protected endpoints and profile
 ok 4 - protected endpoints and profile
   ---
-  duration_ms: 21.668911
+  duration_ms: 22.534777
   type: 'test'
   ...
 # Subtest: seed and create custom category
 ok 5 - seed and create custom category
   ---
-  duration_ms: 10.517368
+  duration_ms: 9.43999
   type: 'test'
   ...
 # Subtest: edit category and list
 ok 6 - edit category and list
   ---
-  duration_ms: 8.192277
+  duration_ms: 7.766007
   type: 'test'
   ...
 # Subtest: create transaction with explicit date
 ok 7 - create transaction with explicit date
   ---
-  duration_ms: 4.745456
+  duration_ms: 5.608291
   type: 'test'
   ...
 # Subtest: date and amount validation
 ok 8 - date and amount validation
   ---
-  duration_ms: 7.477867
+  duration_ms: 5.913426
   type: 'test'
   ...
 # Subtest: filter by month, kind and search
 ok 9 - filter by month, kind and search
   ---
-  duration_ms: 5.939153
+  duration_ms: 9.841721
   type: 'test'
   ...
 # Subtest: edit transaction into another month
 ok 10 - edit transaction into another month
   ---
-  duration_ms: 9.8105
+  duration_ms: 7.840232
   type: 'test'
   ...
 # Subtest: create and update monthly budget
 ok 11 - create and update monthly budget
   ---
-  duration_ms: 10.495255
+  duration_ms: 7.766263
   type: 'test'
   ...
 # Subtest: summary and history reflect real records
 ok 12 - summary and history reflect real records
   ---
-  duration_ms: 4.13338
+  duration_ms: 4.80342
   type: 'test'
   ...
 # Subtest: create, edit and list savings goal
 ok 13 - create, edit and list savings goal
   ---
-  duration_ms: 8.002853
+  duration_ms: 17.985836
   type: 'test'
   ...
 # Subtest: other account isolation and admin denial
 ok 14 - other account isolation and admin denial
   ---
-  duration_ms: 362.660143
+  duration_ms: 346.538239
   type: 'test'
   ...
 # Subtest: admin account management and statistics
 ok 15 - admin account management and statistics
   ---
-  duration_ms: 354.986223
+  duration_ms: 378.44862
   type: 'test'
   ...
 # Subtest: Google sign-in refuses unconfigured requests
 ok 16 - Google sign-in refuses unconfigured requests
   ---
-  duration_ms: 8.669281
+  duration_ms: 16.805485
   type: 'test'
   ...
 # Subtest: delete records and verify removal
 ok 17 - delete records and verify removal
   ---
-  duration_ms: 8.091345
+  duration_ms: 8.024146
   type: 'test'
   ...
 # Subtest: profile rejects invalid names, persists valid changes and protects other users
 ok 18 - profile rejects invalid names, persists valid changes and protects other users
   ---
-  duration_ms: 734.405246
+  duration_ms: 714.892604
   type: 'test'
   ...
 # Subtest: password change and logout revoke sessions
 ok 19 - password change and logout revoke sessions
   ---
-  duration_ms: 1269.257548
+  duration_ms: 1366.866751
   type: 'test'
   ...
 # Subtest: administrator can complete full personal CRUD and detail flow for every business module
 ok 20 - administrator can complete full personal CRUD and detail flow for every business module
   ---
-  duration_ms: 50.268581
+  duration_ms: 61.423624
   type: 'test'
   ...
 # Subtest: record detail and list pagination protect ownership and validate page size
 ok 21 - record detail and list pagination protect ownership and validate page size
   ---
-  duration_ms: 339.704517
+  duration_ms: 394.679863
   type: 'test'
   ...
 # Subtest: admin can inspect and edit selected owner records without crossing tenant boundary
 ok 22 - admin can inspect and edit selected owner records without crossing tenant boundary
   ---
-  duration_ms: 371.505025
+  duration_ms: 479.77785
   type: 'test'
   ...
 # Subtest: admin totals isolate owners and count each amount once across months
 ok 23 - admin totals isolate owners and count each amount once across months
   ---
-  duration_ms: 426.166618
+  duration_ms: 352.363579
   type: 'test'
   ...
 # Subtest: transaction direction remains stable when a category is removed
 ok 24 - transaction direction remains stable when a category is removed
   ---
-  duration_ms: 314.248193
+  duration_ms: 371.167203
   type: 'test'
   ...
 # Subtest: goal deadlines validate, survive legacy edits and can be cleared
 ok 25 - goal deadlines validate, survive legacy edits and can be cleared
   ---
-  duration_ms: 8.089164
+  duration_ms: 10.474596
   type: 'test'
   ...
+# Verified pre-migration SQLite snapshot
 # Subtest: reopening legacy goal data twice preserves amounts and IDs
 ok 26 - reopening legacy goal data twice preserves amounts and IDs
   ---
-  duration_ms: 11.17351
+  duration_ms: 13.264809
   type: 'test'
   ...
 # Subtest: money rounds a decimal to cents
 ok 27 - money rounds a decimal to cents
   ---
-  duration_ms: 0.741701
+  duration_ms: 1.126251
   type: 'test'
   ...
 # Subtest: money accepts two decimal places
 ok 28 - money accepts two decimal places
   ---
-  duration_ms: 0.117175
+  duration_ms: 0.205797
   type: 'test'
   ...
 # Subtest: money rejects sub-cent, zero and negative values
 ok 29 - money rejects sub-cent, zero and negative values
   ---
-  duration_ms: 0.184717
+  duration_ms: 0.311175
   type: 'test'
   ...
 # Subtest: date accepts leap day only in leap years
 ok 30 - date accepts leap day only in leap years
   ---
-  duration_ms: 0.603223
+  duration_ms: 0.948466
   type: 'test'
   ...
 # Subtest: date rejects impossible days
 ok 31 - date rejects impossible days
   ---
-  duration_ms: 0.429684
+  duration_ms: 0.206699
   type: 'test'
   ...
 # Subtest: month validates calendar range
 ok 32 - month validates calendar range
   ---
-  duration_ms: 0.192959
+  duration_ms: 0.246488
   type: 'test'
   ...
 # Subtest: password enforces bcrypt byte limit
 ok 33 - password enforces bcrypt byte limit
   ---
-  duration_ms: 0.155823
+  duration_ms: 0.236113
   type: 'test'
   ...
 # Subtest: profile update sends the current session token
 ok 34 - profile update sends the current session token
   ---
-  duration_ms: 5.791963
+  duration_ms: 6.570117
   type: 'test'
   ...
 # Subtest: late unauthorized response cannot destroy a newer login
 ok 35 - late unauthorized response cannot destroy a newer login
   ---
-  duration_ms: 0.908991
+  duration_ms: 0.983258
   type: 'test'
   ...
 # Subtest: expired session clears credentials and dispatches one sign-out
 ok 36 - expired session clears credentials and dispatches one sign-out
   ---
-  duration_ms: 0.880759
+  duration_ms: 0.950058
   type: 'test'
   ...
 # Subtest: public login errors cannot invalidate an existing session
 ok 37 - public login errors cannot invalidate an existing session
   ---
-  duration_ms: 0.658056
+  duration_ms: 0.722499
   type: 'test'
   ...
 # Subtest: network error preserves the existing session
 ok 38 - network error preserves the existing session
   ---
-  duration_ms: 0.336303
+  duration_ms: 0.286428
   type: 'test'
   ...
 # Subtest: unified response envelope is unwrapped and errors preserve messages
 ok 39 - unified response envelope is unwrapped and errors preserve messages
   ---
-  duration_ms: 0.979116
+  duration_ms: 0.937921
   type: 'test'
   ...
 1..39
@@ -241,4 +242,4 @@ ok 39 - unified response envelope is unwrapped and errors preserve messages
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 6261.460416
+# duration_ms 6400.081967

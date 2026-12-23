@@ -76,6 +76,8 @@ Never commit a populated `.env`, JWT secret, administrator credentials, OAuth cr
 
 On startup, `backend/src/db.js` opens `DATABASE_PATH`, enables foreign keys and WAL mode, and applies the idempotent `database/schema.sql` DDL. No separate migration command is currently provided. The schema defines users, categories, transactions, budgets, goals, session audit, active sessions, Google identity links, and OAuth nonces.
 
+Before upgrading a legacy savings_goals table, startup creates a private .moneta-before-deadlines-* directory beside the database and checks the snapshot.db copy with SQLite integrity_check. Failure stops the migration. Protect this copy as production data. It shares the same volume and cannot recover a lost volume.
+
 **Production precaution:** A persistent mounted volume must contain `/data/moneta.db`. A fresh/ephemeral file would appear as an empty database; replacing the file or removing the volume would endanger user data. Back up the file and verify volume configuration before any deployment or database change. Tests use `:memory:` and must never point at the live database.
 
 ### First-time demo administrator
