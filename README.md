@@ -8,7 +8,7 @@ MONETA is a full-stack application for manually recording income and expenses, c
 **Source:** https://github.com/manal-lola/m  
 **Development branch:** `moneta-delivery` (academic documentation and further delivery work); **default branch:** `main`.
 
-> **Verification status:** The committed baseline under `docs/evidence/baseline.txt` records 34 passing tests on 23 December 2026 against an isolated test database at revision `bb23265`. That is historical evidence, **not** a claim that tests were re-run in the current environment or that production/browser behavior is fully verified. Consult `docs/TEST_REPORT.md` for coverage and omissions.
+> **Local verification** — 31 backend and 6 frontend tests passed on Node 22. The production build passed with a bundle-size warning. See [the test report](docs/TEST_REPORT.md) for browser checks and the historical 34-test baseline.
 
 ## Features and current scope
 
@@ -18,7 +18,7 @@ MONETA is a full-stack application for manually recording income and expenses, c
 - **Administrator:** user listing and account management (name, email, role, active/blocked state), plus aggregate counts from the REST API. **Cross-user financial-record list/detail/edit APIs and a basic administrator editor have been added on the development branch, with local HTTP and Chromium evidence in docs/TEST_REPORT.md** (FR-15 / Gap 6).
 - **Appearance:** English, Arabic with RTL, and Simplified Chinese; persisted browser-side theme and language; illustrated light/dark landing experience.
 
-**Known incompleteness:** The dashboard lacks a dedicated failed-load/retry view (FR-16), and the current administrator interface does not show all available budget/goal count fields. Other UX, security, and end-to-end behaviors require further testing. Do not treat an existing screen or API contract as evidence that every workflow passed.
+**Limits** — Google login requires a configured client ID. Real OAuth consent, production deployment of this branch and production data persistence are CAN’T VERIFY. Savings goals track targets and contributions without deadlines.
 
 ## Technology and structure
 
@@ -26,7 +26,7 @@ MONETA is a full-stack application for manually recording income and expenses, c
 |---|---|---|
 | Browser | React 18, Vite 6, Recharts, Lucide React, Fetch API | `frontend/` |
 | API | Node.js 22+, Express 4, Zod validation, Helmet, CORS, express-rate-limit | `backend/src/` |
-| Identity | JWT, bcryptjs, database-backed sessions, optional Google identity verification | `backend/src/app.js` |
+| Identity | JWT, bcryptjs, database-backed sessions, optional Google identity verification | `backend/src/routes/auth.js` and `backend/src/middleware/http.js` |
 | Persistence | SQLite via better-sqlite3, Drizzle ORM for record operations, parameterized SQL reporting | `backend/src/db.js`, `backend/src/models/`, `backend/src/repositories/`, `database/schema.sql` |
 | Deployment | Multi-stage Dockerfile on Railway, SQLite file on configured persistent volume | `Dockerfile` |
 
@@ -42,7 +42,7 @@ Install **Node.js 22 or newer** and npm. For container deployment, use Docker; R
 git clone https://github.com/manal-lola/m.git
 cd m
 git switch moneta-delivery
-npm install
+npm ci
 npm run install:all
 cp backend/.env.example backend/.env
 ```
@@ -147,3 +147,4 @@ AI assistance was used for development, refactoring, tests, troubleshooting, doc
 9. **Gap 13** — retain custom components by project owner decision.
 10. **Gap 14** — eight local browser screens and navigation flow in the design report.
 11. **Gap 15** — retired the V3–V6 status notes. The AI-use disclosure above applies to this branch.
+12. **Gap 16** — root, frontend and backend dependency versions are locked. Use npm ci in each package. The Docker build installs the two application packages from their locks.
