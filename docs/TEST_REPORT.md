@@ -69,9 +69,13 @@ Severity reflects impact on the demo and user, independent of suite status. Thes
 
 No pass is claimed here for real Google consent, production user data, load tolerance or exhaustive browser compatibility. F20 exercises an administrator's **own** records only.
 
-## Later change pending execution: administrator scoped records
+## Development branch verification: administrator scoped records
 
 After this historical baseline, the `moneta-delivery` branch added owner-selected administrator list/detail/PUT routes for categories, transactions, budgets and savings goals, a React admin editor, and an additional HTTP integration case. The new test checks member 403 responses, anonymous 401 responses, ownership-preserving updates, wrong-owner 404 responses, unsupported create/delete, pagination, filters, and an admin correction audit entry.
 
-**Execution status: not run in this work environment.** Do not count the new test as passed or update the original 34-test baseline until a fresh `npm test --prefix backend`, frontend test suite and production build succeed. Follow with actual logged-in browser acceptance testing on an isolated development deployment.
+On b97e091 with Node 22.24, npm test passed 29 backend tests and node --test frontend/tests/*.test.js passed 6. The Vite production build passed with a large chunk warning. These are local results.
 
+| ID | Preconditions and steps | Expected | Observed |
+|---|---|---|---|
+| F22 / FR-15 | Run backend integration suite with in-memory SQLite and separate users. Exercise the scoped endpoints as described above. | Authorized edits persist and rejected operations leave other owners unchanged. | Pass, all assertions succeeded. |
+| UI06 | Local production build, disposable SQLite admin with seeded categories. Log in, open Admin panel, Financial records, Categories, rename a category, save and reload, reopen the list. | New name remains visible. | Pass in Chromium on the admin's own account. Cross-user scope is tested via HTTP. |
