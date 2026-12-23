@@ -15,7 +15,7 @@ MONETA is a full-stack application for manually recording income and expenses, c
 - **Accounts:** registration, login, logout, profile-name and password updates; password hashes are stored with bcrypt; JWTs are tied to revocable database-backed sessions.
 - **Personal records:** user-scoped create/read/update/delete operations for transactions, categories, monthly budgets, and savings goals, with input validation.
 - **Dashboard and reports:** monthly summaries, expense-category totals, six-month history, budget usage, search/filter, pagination, and CSV export. Financial values are derived from stored records; the *public landing-page preview* displays explicitly illustrative figures.
-- **Administrator:** user listing and account management (name, email, role, active/blocked state), plus aggregate counts from the REST API. **Cross-user financial-record viewing/editing and the complete administrator UI are not yet implemented** (FR-15 / Gap 6).
+- **Administrator:** user listing and account management (name, email, role, active/blocked state), plus aggregate counts from the REST API. **Cross-user financial-record list/detail/edit APIs and a basic administrator editor have been added on the development branch, but the new tests and browser behavior remain unverified** (FR-15 / Gap 6).
 - **Appearance:** English, Arabic with RTL, and Simplified Chinese; persisted browser-side theme and language; illustrated light/dark landing experience.
 
 **Known incompleteness:** The dashboard lacks a dedicated failed-load/retry view (FR-16), and the current administrator interface does not show all available budget/goal count fields. Other UX, security, and end-to-end behaviors require further testing. Do not treat an existing screen or API contract as evidence that every workflow passed.
@@ -135,7 +135,7 @@ Useful entry points include `/api/auth/register`, `/api/auth/login`, `/api/auth/
 ### Open delivery work (ordered)
 
 1. **Gap 5: README** — this installation/operations/documentation guide.
-2. **Gap 6: admin records** — implement owner-selected, role-guarded *read/update* access to categories, transactions, budgets and goals; add UI and isolated 403/404/ownership tests.
+2. **Gap 6: admin records** — code and additional HTTP test are committed; next run all tests/build and complete browser/UI acceptance and academic evidence.
 3. **Gap 7: frontend architecture** — split the oversized `App.jsx` into pages/components/hooks/services.
 4. **Gap 8: backend architecture** — separate route/controller, authorization, validation, service and repository concerns.
 5. **Gap 9: code quality** — remove verified unused/duplicated code without regressions.
