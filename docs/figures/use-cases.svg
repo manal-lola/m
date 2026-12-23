@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 870" width="1120" height="870" role="img" aria-labelledby="title desc">
+<title id="title">Moneta use cases</title><desc id="desc">Visitors register or sign in. Members maintain their ledger, budgets and goals. Administrators inherit member rights and can manage accounts and correct selected records after a role check.</desc>
+<defs>
+<marker id="arrow" markerWidth="11" markerHeight="11" refX="10" refY="5" orient="auto"><path d="M1 1L10 5L1 9" fill="none" stroke="#6241bc"/></marker>
+<marker id="general" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M1 1L12 7L1 13Z" fill="white" stroke="#363052"/></marker>
+</defs>
+<rect width="1120" height="870" fill="#fff"/>
+<rect x="192" y="14" width="730" height="842" rx="4" fill="#faf9fe" stroke="#383054" stroke-width="2"/>
+<g font-family="DejaVu Sans,sans-serif" font-size="16" text-anchor="middle" fill="#272340">
+<text x="557" y="51" font-size="21" font-weight="bold">Moneta · Personal finance tracker</text>
+<g transform="translate(94 148)"><g fill="none" stroke="#363052" stroke-width="3"><circle cy="-29" r="12"/><path d="M0 -17V15M-23 -5H23M-20 39L0 15L20 39"/></g><text y="65" font-weight="bold">Visitor</text></g>
+<g transform="translate(94 408)"><g fill="none" stroke="#363052" stroke-width="3"><circle cy="-29" r="12"/><path d="M0 -17V15M-23 -5H23M-20 39L0 15L20 39"/></g><text y="65" font-weight="bold">Member</text></g>
+<g transform="translate(94 725)"><g fill="none" stroke="#363052" stroke-width="3"><circle cy="-29" r="12"/><path d="M0 -17V15M-23 -5H23M-20 39L0 15L20 39"/></g><text y="65" font-weight="bold">Administrator</text></g>
+<g transform="translate(1020 184)"><g fill="none" stroke="#363052" stroke-width="3"><circle cy="-29" r="12"/><path d="M0 -17V15M-23 -5H23M-20 39L0 15L20 39"/></g><text y="65" font-weight="bold">Google Identity</text></g>
+<path d="M94 680V494" stroke="#363052" stroke-width="2" marker-end="url(#general)"/>
+<path d="M117 143L239 102" stroke="#57516a" stroke-width="1.7"/>
+<path d="M117 143L239 184" stroke="#57516a" stroke-width="1.7"/>
+<path d="M117 403L239 279" stroke="#57516a" stroke-width="1.7"/>
+<path d="M117 403L239 366" stroke="#57516a" stroke-width="1.7"/>
+<path d="M117 403L239 453" stroke="#57516a" stroke-width="1.7"/>
+<path d="M117 403L239 540" stroke="#57516a" stroke-width="1.7"/>
+<path d="M117 720L239 647" stroke="#57516a" stroke-width="1.7"/>
+<path d="M117 720L239 770" stroke="#57516a" stroke-width="1.7"/>
+<path d="M876 184H997" stroke="#57516a" stroke-width="1.7"/>
+<ellipse cx="365" cy="102" rx="126" ry="33" fill="#fff" stroke="#694bc2" stroke-width="1.8"/><text x="365" y="108">Register</text>
+<ellipse cx="365" cy="184" rx="126" ry="33" fill="#fff" stroke="#694bc2" stroke-width="1.8"/><text x="365" y="190">Sign in</text>
+<ellipse cx="750" cy="184" rx="126" ry="33" fill="#fff" stroke="#694bc2" stroke-width="1.8"/><text x="750" y="190">Use Google sign-in</text>
+<ellipse cx="365" cy="279" rx="126" ry="33" fill="#fff" stroke="#694bc2" stroke-width="1.8"/><text x="365" y="285">Save a transaction</text>
+<ellipse cx="365" cy="366" rx="126" ry="33" fill="#fff" stroke="#694bc2" stroke-width="1.8"/><text x="365" y="372">Manage categories</text>
+<ellipse cx="365" cy="453" rx="126" ry="33" fill="#fff" stroke="#694bc2" stroke-width="1.8"/><text x="365" y="459">Save a budget</text>
+<ellipse cx="365" cy="540" rx="126" ry="33" fill="#fff" stroke="#694bc2" stroke-width="1.8"/><text x="365" y="546">Review monthly report</text>
+<ellipse cx="750" cy="540" rx="126" ry="33" fill="#fff" stroke="#694bc2" stroke-width="1.8"/><text x="750" y="546">Export report CSV</text>
+<ellipse cx="750" cy="324" rx="126" ry="33" fill="#fff" stroke="#694bc2" stroke-width="1.8"/><text x="750" y="330">Check category rules</text>
+<ellipse cx="365" cy="647" rx="126" ry="33" fill="#eee8ff" stroke="#694bc2" stroke-width="1.8"/><text x="365" y="653">Manage accounts</text>
+<ellipse cx="365" cy="770" rx="126" ry="33" fill="#eee8ff" stroke="#694bc2" stroke-width="1.8"/><text x="365" y="776">Edit selected records</text>
+<ellipse cx="750" cy="708" rx="126" ry="33" fill="#eee8ff" stroke="#694bc2" stroke-width="1.8"/><text x="750" y="714">Verify admin role</text>
+<path d="M624 184H492" stroke="#6241bc" stroke-width="1.7" stroke-dasharray="7 4" marker-end="url(#arrow)"/><text x="558" y="174" fill="#6241bc">«extend»</text>
+<path d="M624 540H492" stroke="#6241bc" stroke-width="1.7" stroke-dasharray="7 4" marker-end="url(#arrow)"/><text x="558" y="530" fill="#6241bc">«extend»</text>
+<path d="M488 286L635 310" stroke="#6241bc" stroke-width="1.7" stroke-dasharray="7 4" marker-end="url(#arrow)"/><text x="560" y="287.0" fill="#6241bc" transform="rotate(9.2726017772003 560 298.0)">«include»</text>
+<path d="M488 446L635 338" stroke="#6241bc" stroke-width="1.7" stroke-dasharray="7 4" marker-end="url(#arrow)"/><text x="560" y="381.0" fill="#6241bc" transform="rotate(-36.304497122575235 560 392.0)">«include»</text>
+<path d="M488 654L635 694" stroke="#6241bc" stroke-width="1.7" stroke-dasharray="7 4" marker-end="url(#arrow)"/><text x="560" y="663.0" fill="#6241bc" transform="rotate(15.22213322626842 560 674.0)">«include»</text>
+<path d="M488 763L635 722" stroke="#6241bc" stroke-width="1.7" stroke-dasharray="7 4" marker-end="url(#arrow)"/><text x="560" y="731.5" fill="#6241bc" transform="rotate(-15.584401166904446 560 742.5)">«include»</text>
+</g></svg>
