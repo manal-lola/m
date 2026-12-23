@@ -1,5 +1,7 @@
 # MONETA · Phase 2 and Phase 3 traceability
 
+**Current role-workspace acceptance** — see [ROLE_VERIFICATION.md](ROLE_VERIFICATION.md) for reproducible local role tests on the separate feature branch, including global content deletion and administrator activity. The following table preserves the earlier course delivery baseline.
+
 This review uses the course criteria supplied by the project owner on 24 December 2026. Evidence refers to the moneta-delivery branch through a933aea and isolated local tests. A pass applies to the stated check. CAN'T VERIFY identifies evidence outside this review.
 
 ## Phase 2 · Design

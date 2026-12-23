@@ -111,3 +111,25 @@
 .finance-totals dt { font-size:.85rem; opacity:.8; }
 .finance-totals dd { margin:.25rem 0 0; font-weight:700; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .account-search { background:transparent; color:inherit; border:1px solid #9189ab80; border-radius:.75rem; width:100%; padding:.8rem 1rem; margin-bottom:1rem; }
+
+/* Administrator workspace: preserve the Moneta surfaces and violet palette. */
+.admin-sidebar-label{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--purple,#7149d6);padding:0 12px 14px;white-space:nowrap}
+.admin-badge,.admin-role-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700;background:rgba(114,80,239,.14);color:#6844c9}
+.dark-mode .admin-badge,.dark-mode .admin-role-chip,.dark-mode .admin-sidebar-label{color:#c4afff}
+.admin-shell .admin-personal{margin-top:14px;border-top:1px solid rgba(130,130,150,.2);padding-top:15px}
+.admin-header-user{font-size:13px;font-weight:600}
+.admin-stats{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.admin-tabs,.admin-filters,.admin-pagination{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.admin-filters{align-items:end}
+.admin-filters label{display:grid;gap:6px;flex:1;min-width:150px;font-size:13px;font-weight:600}
+.admin-filters input,.admin-filters select{width:100%;padding:10px 12px;font:inherit;background:transparent;color:inherit;border:1px solid rgba(130,130,150,.45);border-radius:9px}
+.dark-mode .admin-filters option{background:#232038;color:#fff}
+.admin-owner{display:grid;gap:4px;white-space:normal;overflow-wrap:anywhere;min-width:120px}
+.admin-owner small,.admin-self,.admin-result-count{font-size:12px;opacity:.8}
+.admin-pagination{justify-content:flex-end;margin:18px 0 0}
+.admin-actions{gap:8px;flex-wrap:wrap;white-space:nowrap}
+.admin-delete{color:#c43b55!important}
+.dark-mode .admin-delete{color:#ffa1ab!important}
+.admin-shell .sidebar-bottom{margin-top:auto}
+.admin-shell.collapsed .admin-sidebar-label{font-size:0;padding:0 0 12px;justify-content:center}
+@media(max-width:650px){.admin-header-user{display:none}.admin-tabs{gap:6px}.admin-tabs button{min-width:0;flex:1}.admin-stats{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}

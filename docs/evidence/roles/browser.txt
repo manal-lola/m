@@ -1,0 +1,21 @@
+PASS B01 registration and normal user login open personal dashboard without admin navigation
+PASS B02 administrator login opens separate overview with Admin badge and admin menu
+PASS B03 direct admin paths redirect normal user; live admin API 403
+PASS B04 normal user creates, views and edits own category; admin category absent
+PASS B05 normal user creates, views and edits own transaction; admin transaction absent
+PASS B06 normal user creates, views and edits own budget; admin budget absent
+PASS B07 normal user creates, views and edits own goal; admin goal absent
+PASS B08 own report total and settings, profile save, personal overview
+PASS B09 normal user confirms deletion of all four own record types through UI
+PASS B10 admin overview displays correct system-wide users and per-type counts
+PASS B11 user search, account view, edit, and own block/demotion controls disabled
+PASS B12 role change cancel/confirm, promoted login, demotion, block denies login and unblock restores login
+PASS B13 global content shows both owners and supports owner filter
+PASS B14-transactions admin views owner, edits, cancels deletion, confirms deletion; other owner's record remains
+PASS B14-budgets admin views owner, edits, cancels deletion, confirms deletion; other owner's record remains
+PASS B14-goals admin views owner, edits, cancels deletion, confirms deletion; other owner's record remains
+PASS B14-categories admin views owner, edits, cancels deletion, confirms deletion; other owner's record remains
+PASS B15 activity log renders real admin actions, actor, time and target
+PASS B16 admins retain personal workspace with explicit return to admin mode
+PASS B17 admin navigation opens on mobile
+BROWSER SUITE PASSED

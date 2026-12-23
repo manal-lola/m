@@ -12,7 +12,7 @@ The product records manually entered USD amounts. It does not move money, connec
 
 1. A new member can create an account, record an expense and trace it to a budget and a monthly report.
 2. A member can correct an entry and recover from a failed load without mistaking an outage for a zero balance.
-3. An administrator can correct records under an explicitly selected account. Ordinary access remains scoped to the signed-in owner.
+3. An administrator can inspect, correct and remove records under an explicitly identified account. Ordinary access remains scoped to the signed-in owner.
 
 This document defines the target. [Test evidence](TEST_REPORT.md) distinguishes verified behavior from untested requirements. The starting revision was `bb23265`. Its admin tools covered accounts and counts. FR-15, the additional totals in FR-14 and FR-16 are requested changes relative to that revision. FR-04 depends on external configuration.
 
@@ -26,7 +26,8 @@ This document defines the target. [Test evidence](TEST_REPORT.md) distinguishes 
 | Create, list, inspect, edit and delete ledger records | No | Own | Own through personal routes |
 | View reports and export CSV | No | Own | Own |
 | View account list and counts, edit accounts, change access | No | No | Yes, subject to FR-13 |
-| Inspect and edit another owner's four record types | No | No | Explicit admin routes only |
+| Inspect, edit and delete another owner's four record types | No | No | Explicit admin routes only |
+| View administration activity log | No | No | Yes |
 | Read passwords or password hashes through the API | No | No | No |
 
 A blocked account cannot use protected routes. Google is an external identity provider. An operator sets deployment configuration outside the web UI and has no implicit application role.
@@ -39,7 +40,7 @@ Each row specifies a stimulus and an observable acceptance criterion. A protecte
 |---|---|
 | FR-01 | Opening the public URL shows the welcome page. Features, how it works and FAQs navigate to the corresponding sections. Get started opens registration and Log in opens sign-in. |
 | FR-02 | Register a unique valid email, trimmed name of 2–50 characters and valid password. Return 201, a member session and ten starter categories. Reusing the email with different case returns 409. |
-| FR-03 | A correct password for an active account starts a session. Incorrect credentials return 401. Logout revokes that session and its next protected request returns 401. |
+| FR-03 | A correct password for an active account starts a session. Members land on the personal overview and administrators land on the Admin overview. Member requests for admin pages return to the personal overview and admin APIs return 403. Incorrect credentials return 401. Logout revokes that session and its next protected request returns 401. |
 | FR-04 | With a configured Google client, accept only a verified identity for that client with verified email and a matching unexpired single-use nonce. A first sign-in creates a member, a returning subject resolves the same account and an unlinked existing email returns 409. Without a client, disable the button and return 503 on a Google login attempt. |
 | FR-05 | Save a valid display name and read it back after reload. Reject an invalid name. Require the current password and a different new password for a password change. Keep the calling session and revoke other sessions. |
 | FR-06 | Members can list, inspect, create, replace and delete their categories. Duplicate owner/name/kind returns 409. Reject a kind change with 409 while a transaction or budget refers to the category. |
@@ -50,8 +51,8 @@ Each row specifies a stimulus and an observable acceptance criterion. A protecte
 | FR-11 | Show monthly income, expenses, expense groups including uncategorized entries, and six consecutive months ending in the selected month. Fill empty months with zero after a successful read. With prior net $40, income $100 and expenses $25, monthly cash flow is $75 and closing balance is $115. |
 | FR-12 | Export CSV with date, type, title, category, amount and note. Transactions exports all filtered matches across pages. Reports exports the selected month. Quote fields, double embedded quotes and format amounts to two places. |
 | FR-13 | Administrators can list accounts, update name, email or role, block and restore access. Reject self-blocking and self-demotion with 400. Blocking revokes existing sessions. Restoring access requires a fresh login. |
-| FR-14 | The admin screen shows the counts of all accounts, active accounts, transactions, budgets and savings goals. Adding one budget or goal increases its respective count by one after refresh. |
-| FR-15 | Select an account and list, inspect and update its categories, transactions, budgets and goals. Apply the same validation as owner edits. Preserve ownership. A member receives 403 and a record outside the selected owner returns 404. This permission excludes cross-account creation and deletion. |
+| FR-14 | The admin screen shows the counts of all accounts, active and blocked accounts, transactions, budgets, categories and savings goals. Adding one budget or goal increases its respective count by one after refresh. |
+| FR-15 | List, filter, inspect, edit and delete categories, transactions, budgets and goals across accounts. Show each owner. Apply the same validation as owner edits, preserve ownership and confirm sensitive operations in the UI. A member receives 403 and a record outside the selected owner returns 404. Cross-account creation is excluded. Account and record administration actions are recorded with actor, action, target and timestamp. |
 | FR-16 | When dashboard loading fails, display an error and Retry in place of financial values. Retrying after service recovery restores the requested data. A successful empty response still shows the normal empty state. |
 | FR-17 | Switching English, Arabic or Simplified Chinese changes navigation labels. Arabic switches to right-to-left layout. Dark mode changes the welcome landscape and background. Reload retains language and theme on that browser. |
 | FR-18 | Allow a member to hide the overview balance on the device. Toggling visibility restores the same underlying value and does not change the report. |

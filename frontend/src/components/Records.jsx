@@ -94,7 +94,7 @@ export function TransactionTable({
 }
 export function RecordDetail({ detail, busy, close, edit }) {
   const { tr } = usePreferences();
-  const { type, item } = detail;
+  const { type, item, owner } = detail;
   useEffect(() => {
     const key = (e) => {
       if (e.key === "Escape") close();
@@ -175,6 +175,12 @@ export function RecordDetail({ detail, busy, close, edit }) {
                 {item.title || item.name || item.category}
               </h2>
               <dl>
+                {owner && (
+                  <div>
+                    <dt>{tr("Owner")}</dt>
+                    <dd>{owner}</dd>
+                  </div>
+                )}
                 {entries.map(([label, value]) => (
                   <div key={label}>
                     <dt>{label}</dt>
@@ -197,7 +203,16 @@ export function RecordDetail({ detail, busy, close, edit }) {
     </div>
   );
 }
-export function RecordModal({ modal, month, categories, close, saved, tell }) {
+export function RecordModal({
+  modal,
+  month,
+  categories,
+  close,
+  saved,
+  tell,
+  basePath = "",
+  confirmSave = false,
+}) {
   const { tr } = usePreferences();
   const { type, item } = modal;
   const isTx = type === "transactions",
@@ -227,6 +242,12 @@ export function RecordModal({ modal, month, categories, close, saved, tell }) {
   );
   async function save(e) {
     e.preventDefault();
+    if (
+      busy ||
+      (confirmSave &&
+        !window.confirm(tr("Save changes to this account’s financial record?")))
+    )
+      return;
     setBusy(true);
     try {
       const body = isGoal
@@ -252,10 +273,13 @@ export function RecordModal({ modal, month, categories, close, saved, tell }) {
                 date,
                 note,
               };
-      const result = await request("/" + type + (item ? "/" + item.id : ""), {
-        method: item ? "PUT" : "POST",
-        body,
-      });
+      const result = await request(
+        basePath + "/" + type + (item ? "/" + item.id : ""),
+        {
+          method: item ? "PUT" : "POST",
+          body,
+        },
+      );
       saved(result);
     } catch (e) {
       tell(e);
@@ -273,7 +297,9 @@ export function RecordModal({ modal, month, categories, close, saved, tell }) {
       <div className="modal" role="dialog" aria-modal="true">
         <div className="modal-head">
           <div>
-            <span className="eyebrow">{tr("YOUR MONEY SPACE")}</span>
+            <span className="eyebrow">
+              {modal.owner || tr("YOUR MONEY SPACE")}
+            </span>
             <h2>
               {item ? tr("Edit") : tr("Add")}{" "}
               {isTx
@@ -367,6 +393,7 @@ export function RecordModal({ modal, month, categories, close, saved, tell }) {
                   <label>
                     {tr("Category")}
                     <select
+                      aria-label={tr("Category")}
                       value={category}
                       required={isBudget}
                       onChange={(e) => setCategory(e.target.value)}

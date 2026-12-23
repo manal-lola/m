@@ -1,5 +1,7 @@
 # Moneta test report
 
+**Role workspace update** — the latest branch-specific [PASS/FAIL matrix, browser screenshots and raw output](ROLE_VERIFICATION.md) supplements the historical tests below.
+
 ## Plan and scope
 
 Run the original suites before refactoring and repeat them after changes. Use real HTTP against Express on loopback with a fresh in-memory SQLite database and fictional accounts. Run validation separately from client request/session checks, which use simulated network responses. Keep production data out of fixtures. Release criteria are no failed or skipped checks, a successful Vite build, and explicit review of changed permissions and error states.

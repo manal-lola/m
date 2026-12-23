@@ -13,5 +13,7 @@ const app=express();
 app.disable('x-powered-by');
 const dist=fileURLToPath(new URL('../../frontend/dist/',import.meta.url));
 if(existsSync(dist)) app.use(express.static(dist,{index:'index.html'}));
+// Browser deep links use the same protected client-side route guard.
+app.get(/^\/(app|admin)(\/[^?#]*)?$/, (req,res) => res.redirect(302, "/#" + req.path));
 app.use(api);
 app.listen(Number(process.env.PORT||4000),'0.0.0.0',()=>console.log('Moneta listening'));

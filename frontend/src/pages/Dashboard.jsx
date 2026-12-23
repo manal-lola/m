@@ -1,4 +1,3 @@
-import { FinancialTotals } from "../components/FinancialTotals.jsx";
 import { usePreferences } from "../Preferences.jsx";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -16,12 +15,10 @@ import {
   Menu,
   Plus,
   Search,
-  ShieldCheck,
   SlidersHorizontal,
   Trash2,
   Wallet,
   Pencil,
-  Users,
   Eye,
   EyeOff,
   Moon,
@@ -43,7 +40,6 @@ import {
   Cell,
 } from "recharts";
 import { request } from "../api";
-import AdminRecords from "../AdminRecords.jsx";
 import { SettingsPage } from "../pages/Settings.jsx";
 import {
   MonthPicker,
@@ -75,10 +71,6 @@ export function Dashboard({ user, setUser, logout, tell }) {
     ),
     [sort, setSort] = useState("newest"),
     [alerts, setAlerts] = useState(false),
-    [adminEdit, setAdminEdit] = useState(null),
-    [adminId, setAdminId] = useState(null),
-    [accountQuery, setAccountQuery] = useState(""),
-    [recordType, setRecordType] = useState("transactions"),
     [listPage, setListPage] = useState(1),
     [detail, setDetail] = useState(null),
     [detailBusy, setDetailBusy] = useState(false);
@@ -97,19 +89,11 @@ export function Dashboard({ user, setUser, logout, tell }) {
     budgets,
     goals,
     summary,
-    users,
     busy,
     failed,
     history,
-    adminStats,
     refresh,
   } = useDashboard(month, user);
-  const adminOwner = users.find((u) => u.id === adminId);
-  const accounts = users.filter((u) =>
-    (u.name + " " + u.email)
-      .toLowerCase()
-      .includes(accountQuery.trim().toLowerCase()),
-  );
   const monthTransactions = transactions.filter((t) =>
     t.date.startsWith(month),
   );
@@ -166,7 +150,15 @@ export function Dashboard({ user, setUser, logout, tell }) {
     setSidebar(false);
   };
   async function remove(type, id) {
-    if (!window.confirm(tr("Delete this record? This cannot be undone.")))
+    if (
+      !window.confirm(
+        tr(
+          type === "categories"
+            ? "Delete this category? Related budgets will be deleted and transactions become uncategorized."
+            : "Delete this record? This cannot be undone.",
+        ),
+      )
+    )
       return;
     try {
       await request(`/${type}/${id}`, { method: "DELETE" });
@@ -276,10 +268,11 @@ export function Dashboard({ user, setUser, logout, tell }) {
           </button>
           {user.role === "admin" && (
             <button
-              className={page === "admin" ? "active" : ""}
-              onClick={() => go("admin")}
+              onClick={() => {
+                location.hash = "/admin/overview";
+              }}
             >
-              <Users size={19} /> {tr("Admin panel")}
+              <LayoutDashboard size={19} /> {tr("Admin workspace")}
             </button>
           )}
           <button
@@ -331,12 +324,14 @@ export function Dashboard({ user, setUser, logout, tell }) {
             <PanelLeftClose size={20} />
           </button>
           <div className="breadcrumb">
-            {tr("YOUR SPACE")} <ChevronRight size={14} />{" "}
+            <span className="admin-badge">
+              {tr(user.role === "admin" ? "Personal workspace" : "User")}
+            </span>{" "}
+            <ChevronRight size={14} />{" "}
             <strong>
               {tr(
-                { goals: tr("Savings goals"), admin: tr("Admin panel") }[
-                  page
-                ] || page[0].toUpperCase() + page.slice(1),
+                { goals: tr("Savings goals") }[page] ||
+                  page[0].toUpperCase() + page.slice(1),
               )}
             </strong>
           </div>
@@ -807,13 +802,17 @@ export function Dashboard({ user, setUser, logout, tell }) {
                         </div>
                         <div className="row-actions">
                           <button
+                            aria-label={tr("Edit") + " " + b.category}
                             onClick={() =>
                               setModal({ type: "budgets", item: b })
                             }
                           >
                             <Pencil size={15} />
                           </button>
-                          <button onClick={() => remove("budgets", b.id)}>
+                          <button
+                            aria-label={tr("Delete") + " " + b.category}
+                            onClick={() => remove("budgets", b.id)}
+                          >
                             <Trash2 size={15} />
                           </button>
                         </div>
@@ -1060,13 +1059,17 @@ export function Dashboard({ user, setUser, logout, tell }) {
                     </div>
                     <div className="row-actions">
                       <button
+                        aria-label={tr("Edit") + " " + c.name}
                         onClick={() =>
                           setModal({ type: "categories", item: c })
                         }
                       >
                         <Pencil size={15} />
                       </button>
-                      <button onClick={() => remove("categories", c.id)}>
+                      <button
+                        aria-label={tr("Delete") + " " + c.name}
+                        onClick={() => remove("categories", c.id)}
+                      >
                         <Trash2 size={15} />
                       </button>
                     </div>
@@ -1085,206 +1088,12 @@ export function Dashboard({ user, setUser, logout, tell }) {
               tell={tell}
               logout={logout}
             />
-          ) : page === "admin" ? (
-            <>
-              <PageHeading
-                eyebrow={tr("ADMINISTRATOR")}
-                title={tr("Manage accounts")}
-                description={tr(
-                  "Manage accounts, permissions and system-wide activity.",
-                )}
-              />
-              <div className="stats-grid">
-                <Stat
-                  label={tr("Total users")}
-                  value={adminStats?.users ?? "—"}
-                  icon={<Users />}
-                  kind="income"
-                  helper={tr("Registered accounts")}
-                />
-                <Stat
-                  label={tr("Active users")}
-                  value={adminStats?.active ?? "—"}
-                  icon={<ShieldCheck />}
-                  kind="income"
-                  helper={tr("Access enabled")}
-                />
-                <Stat
-                  label={tr("Transactions")}
-                  value={adminStats?.transactions ?? "—"}
-                  icon={<ChartNoAxesCombined />}
-                  kind="expense"
-                  helper={tr("System-wide records")}
-                />
-              </div>
-              <section className="dash-card">
-                <FinancialTotals totals={adminStats} />
-              </section>
-              <section className="dash-card admin-table">
-                <input
-                  className="account-search"
-                  type="search"
-                  aria-label={tr("Search by name or email")}
-                  placeholder={tr("Search by name or email")}
-                  value={accountQuery}
-                  onChange={(e) => setAccountQuery(e.target.value)}
-                />
-                {!accounts.length && (
-                  <p role="status">{tr("No records found.")}</p>
-                )}
-                <div className="table-scroll">
-                  <table className="data-table">
-                    <thead>
-                      <tr>
-                        <th>{tr("Name")}</th>
-                        <th>{tr("Email")}</th>
-                        <th>{tr("Role")}</th>
-                        <th>{tr("Status")}</th>
-                        <th>{tr("Action")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {accounts.map((u) => (
-                        <tr key={u.id}>
-                          <td>{u.name}</td>
-                          <td>{u.email}</td>
-                          <td>{u.role}</td>
-                          <td>{u.active ? tr("Active") : tr("Blocked")}</td>
-                          <td>
-                            <div className="row-actions">
-                              <button
-                                className="table-action"
-                                onClick={() => setAdminEdit({ ...u })}
-                              >
-                                <Pencil size={15} /> {tr("Edit")}
-                              </button>
-                              <button
-                                className="table-action"
-                                onClick={() => {
-                                  setAdminId(u.id);
-                                  setRecordType("transactions");
-                                }}
-                              >
-                                <Wallet size={15} /> {tr("Financial records")}
-                              </button>
-                              <button
-                                className="table-action"
-                                disabled={u.id === user.id}
-                                onClick={async () => {
-                                  try {
-                                    await request(`/admin/users/${u.id}`, {
-                                      method: "PATCH",
-                                      body: { active: !u.active },
-                                    });
-                                    refresh();
-                                  } catch (e) {
-                                    tell(e);
-                                  }
-                                }}
-                              >
-                                {u.active ? tr("Block") : tr("Restore")}
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-              {adminOwner && (
-                <AdminRecords
-                  key={adminOwner.id}
-                  owner={adminOwner}
-                  onClose={() => setAdminId(null)}
-                  onSaved={refresh}
-                  type={recordType}
-                  setType={setRecordType}
-                />
-              )}
-            </>
           ) : null}
           <div className="dash-end">
             {tr("Moneta · Personal finance workspace")}
           </div>
         </main>
       </div>
-      {adminEdit && (
-        <div className="modal-backdrop">
-          <form
-            className="modal"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              try {
-                const d = await request("/admin/users/" + adminEdit.id, {
-                  method: "PATCH",
-                  body: {
-                    name: adminEdit.name,
-                    email: adminEdit.email,
-                    role: adminEdit.role,
-                  },
-                });
-                if (d.id === user.id) {
-                  setUser({ ...user, name: d.name, email: d.email });
-                }
-                setAdminEdit(null);
-                refresh();
-                tell(tr("Account updated"));
-              } catch (e) {
-                tell(e);
-              }
-            }}
-          >
-            <h2>{tr("Edit account")}</h2>
-            <label>
-              {tr("Name")}
-              <input
-                required
-                minLength={2}
-                maxLength={50}
-                value={adminEdit.name}
-                onChange={(e) =>
-                  setAdminEdit({ ...adminEdit, name: e.target.value })
-                }
-              />
-            </label>
-            <label>
-              {tr("Email")}
-              <input
-                type="email"
-                required
-                value={adminEdit.email}
-                onChange={(e) =>
-                  setAdminEdit({ ...adminEdit, email: e.target.value })
-                }
-              />
-            </label>
-            <label>
-              {tr("Role")}
-              <select
-                disabled={adminEdit.id === user.id}
-                value={adminEdit.role}
-                onChange={(e) =>
-                  setAdminEdit({ ...adminEdit, role: e.target.value })
-                }
-              >
-                <option value="user">{tr("User")}</option>
-                <option value="admin">{tr("Administrator")}</option>
-              </select>
-            </label>
-            <div className="modal-actions">
-              <button
-                type="button"
-                className="btn btn-cancel"
-                onClick={() => setAdminEdit(null)}
-              >
-                {tr("Cancel")}
-              </button>
-              <button className="btn btn-dark">{tr("Save account")}</button>
-            </div>
-          </form>
-        </div>
-      )}
       {detail && (
         <RecordDetail
           detail={detail}

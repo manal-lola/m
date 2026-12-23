@@ -7,7 +7,8 @@ import { Features, About, Footer } from "./pages/Public.jsx";
 import { Auth } from "./pages/Auth.jsx";
 import { Dashboard } from "./pages/Dashboard.jsx";
 import { Brand, Notice } from "./components/Common.jsx";
-import { publicRoute } from "./utils/routes.js";
+import { publicRoute, workspaceRoute, homeFor } from "./utils/routes.js";
+import { AdminDashboard } from "./pages/AdminDashboard.jsx";
 function App() {
   const { tr } = usePreferences();
   const [user, setUser] = useState(null),
@@ -17,7 +18,30 @@ function App() {
     ),
     [loading, setLoading] = useState(!!authToken()),
     [notice, setNotice] = useState(""),
-    [mobileMenu, setMobileMenu] = useState(false);
+    [mobileMenu, setMobileMenu] = useState(false),
+    [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const read = () => setHash(location.hash);
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+  const workspace = user ? workspaceRoute(user.role, hash) : null;
+  useEffect(() => {
+    if (workspace && location.hash !== workspace.hash) {
+      window.history.replaceState(null, "", workspace.hash);
+      setHash(workspace.hash);
+    } else if (
+      !loading &&
+      !user &&
+      !authToken() &&
+      /^#\/(admin|app)(\/|$)/.test(location.hash)
+    ) {
+      window.history.replaceState(null, "", "#/login");
+      setHash("#/login");
+      setAuthMode("login");
+      setPage("auth");
+    }
+  }, [workspace?.hash, hash, loading, user?.id]);
   const tell = (e) =>
     setNotice(
       typeof e === "string" ? e : e?.message || tr("Something went wrong"),
@@ -26,6 +50,7 @@ function App() {
     if (authToken())
       request("/auth/me")
         .then((d) => {
+          setHash(location.hash);
           setUser(d.user);
           setPage("dashboard");
         })
@@ -36,6 +61,7 @@ function App() {
         .finally(() => setLoading(false));
     const reset = () => {
       window.history.replaceState(null, "", "#/login");
+      setHash("#/login");
       setUser(null);
       setAuthMode("login");
       setPage("auth");
@@ -76,14 +102,12 @@ function App() {
     setMobileMenu(false);
     requestAnimationFrame(() =>
       requestAnimationFrame(() =>
-        document
-          .getElementById(id)
-          ?.scrollIntoView({
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-              .matches
-              ? "instant"
-              : "smooth",
-          }),
+        document.getElementById(id)?.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
+            ? "instant"
+            : "smooth",
+        }),
       ),
     );
   }
@@ -111,7 +135,24 @@ function App() {
     <>
       <Notice message={notice} onClose={() => setNotice("")} />
       {user ? (
-        <Dashboard user={user} setUser={setUser} logout={logout} tell={tell} />
+        workspace.mode === "admin" ? (
+          <AdminDashboard
+            key={user.id}
+            page={workspace.page}
+            user={user}
+            setUser={setUser}
+            logout={logout}
+            tell={tell}
+          />
+        ) : (
+          <Dashboard
+            key={user.id}
+            user={user}
+            setUser={setUser}
+            logout={logout}
+            tell={tell}
+          />
+        )
       ) : (
         <div className={"public-site public-" + page}>
           <div className="scenery" aria-hidden="true" />
@@ -189,8 +230,11 @@ function App() {
               onBack={() => navigate("home")}
               onSuccess={(data) => {
                 setToken(data.token, data.remember);
+                const landing = homeFor(data.user.role);
+                location.hash = landing;
+                setHash(landing);
                 setUser(data.user);
-                navigate("dashboard");
+                setPage("dashboard");
               }}
               tell={tell}
             />
