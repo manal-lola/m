@@ -35,6 +35,7 @@ function App() {
         })
         .finally(() => setLoading(false));
     const reset = () => {
+      window.history.replaceState(null, "", "#/login");
       setUser(null);
       setAuthMode("login");
       setPage("auth");
