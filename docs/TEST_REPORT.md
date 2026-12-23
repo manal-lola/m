@@ -62,8 +62,8 @@ Severity reflects impact on the demo and user, independent of suite status. Thes
 
 | ID | Severity | Evidence and reproduction | Status at baseline |
 |---|---|---|---|
-| B01 | High | FR-15. Admin accounts screen has no record editor. Personal URLs correctly reject a foreign ID in F21. | Open |
-| B02 | High | FR-16. A rejected dashboard refresh clears busy state without a dedicated recovery view. Empty defaults may appear as real data. | Open |
+| B01 | High | FR-15. Admin accounts screen has no record editor. Personal URLs correctly reject a foreign ID in F21. | Fixed locally, F22 and UI06 |
+| B02 | High | FR-16. A rejected dashboard refresh clears busy state without a dedicated recovery view. Empty defaults may appear as real data. | Fixed locally, UI10 |
 | B03 | Medium | FR-14. Compare the five fields in admin stats with the three visible cards. Budgets and goals are omitted. | Open |
 | C01 | Configuration | FR-04. F16 deliberately unsets the Google client. | Live provider login unverified |
 
@@ -82,3 +82,5 @@ On b97e091 with Node 22.24, npm test passed 29 backend tests and node --test fro
 Gap 7 regression check: all six frontend session tests, the Vite build and UI06 passed after splitting App.jsx.
 Gap 8 regression check: all 29 backend cases passed after moving routes and middleware. No schema migration was needed.
 Gap 9 regression check: six frontend tests, Vite build and UI06 passed after consolidating editor loading and removing unused bindings.
+
+**UI10 / FR-16 — Pass.** With the isolated admin signed in, abort the next summary request in Chromium and reload. Expect an error with no financial cards. Restore networking and click Retry. The error appeared, zero stat cards rendered during failure and Manage accounts returned after retry. UI06, six frontend tests and the Vite build also passed.

@@ -310,7 +310,12 @@
     "REPORTS": "التقارير",
     "KEEP IT ORGANIZED": "التنظيم",
     "ADMINISTRATOR": "المسؤول",
-    "YOUR ACCOUNT": "حسابك"
+    "YOUR ACCOUNT": "حسابك",
+    "Retry": "إعادة المحاولة",
+    "Financial data unavailable": "البيانات المالية غير متاحة",
+    "We couldn't load your records. Check your connection and try again.": "تعذر تحميل سجلاتك. تحقق من اتصالك وحاول مجددًا.",
+    "No records found.": "لم يتم العثور على سجلات.",
+    "Financial records": "السجلات المالية"
   },
   "zh": {
     "Moneta — Money, made meaningful.": "Moneta — 轻松管理财务",
@@ -623,6 +628,11 @@
     "REPORTS": "报表",
     "KEEP IT ORGANIZED": "分类管理",
     "ADMINISTRATOR": "管理",
-    "YOUR ACCOUNT": "我的账户"
+    "YOUR ACCOUNT": "我的账户",
+    "Retry": "重试",
+    "Financial data unavailable": "财务数据暂时不可用",
+    "We couldn't load your records. Check your connection and try again.": "无法加载记录。请检查网络连接并重试。",
+    "No records found.": "未找到记录。",
+    "Financial records": "财务记录"
   }
 }

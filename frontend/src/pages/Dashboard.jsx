@@ -96,10 +96,11 @@ export function Dashboard({ user, setUser, logout, tell }) {
     summary,
     users,
     busy,
+    failed,
     history,
     adminStats,
     refresh,
-  } = useDashboard(month, user, tell);
+  } = useDashboard(month, user);
   const monthTransactions = transactions.filter((t) =>
     t.date.startsWith(month),
   );
@@ -396,13 +397,24 @@ export function Dashboard({ user, setUser, logout, tell }) {
           </div>
         </header>
         <main className="dash-content">
-          {busy && (
+          {busy ? (
             <div className="loading-banner" role="status">
               <span className="loading-shimmer" />{" "}
               {tr("Loading your financial data…")}
             </div>
-          )}
-          {page === "overview" ? (
+          ) : failed ? (
+            <section className="dash-card" role="alert">
+              <h2>{tr("Financial data unavailable")}</h2>
+              <p>
+                {tr(
+                  "We couldn't load your records. Check your connection and try again.",
+                )}
+              </p>
+              <button className="btn btn-dark" onClick={refresh}>
+                {tr("Retry")}
+              </button>
+            </section>
+          ) : page === "overview" ? (
             <>
               <div className="dash-greeting">
                 <div>

@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { request } from "../api";
-export function useDashboard(month, user, tell) {
+export function useDashboard(month, user) {
+  const [failed, setFailed] = useState(false);
   const refreshId = useRef(0);
   const [adminStats, setAdminStats] = useState(null);
   const [history, setHistory] = useState([]);
@@ -14,6 +15,7 @@ export function useDashboard(month, user, tell) {
   const refresh = async () => {
     const seq = ++refreshId.current;
     setBusy(true);
+    setFailed(false);
     try {
       const [t, c, b, s, g, h] = await Promise.all([
         request("/transactions?month=" + month),
@@ -40,8 +42,8 @@ export function useDashboard(month, user, tell) {
           setAdminStats(st);
         }
       }
-    } catch (e) {
-      if (seq === refreshId.current) tell(e);
+    } catch {
+      if (seq === refreshId.current) setFailed(true);
     } finally {
       if (seq === refreshId.current) setBusy(false);
     }
@@ -60,6 +62,7 @@ export function useDashboard(month, user, tell) {
     summary,
     users,
     busy,
+    failed,
     history,
     adminStats,
     refresh,
