@@ -105,3 +105,9 @@
 .record-link{font:inherit;font-weight:650;text-align:left;color:inherit;background:transparent;padding:0;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;cursor:pointer}.record-link:hover{color:#6841d7;text-decoration-color:currentColor}.dark-mode .record-link:hover{color:#c4b4ff}
 .pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 4px 0;margin-top:10px;border-top:1px solid #e8e5f0;font-size:13px;color:#77748b}.pagination>div{display:flex;align-items:center;gap:10px}.pagination button:disabled{opacity:.3;cursor:default}.dark-mode .pagination{color:#bbb7d0;border-color:#46415a}
 .record-detail .detail-head{display:flex;justify-content:space-between;align-items:center;color:#7c7396;font-size:13px;font-weight:600}.record-detail h2{margin:15px 0 20px}.record-detail dl{margin:0}.record-detail dl>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid #e8e5ef}.record-detail dt{color:#77748b}.record-detail dd{margin:0;font-weight:600;overflow-wrap:anywhere}.dark-mode .record-detail dl>div{border-color:#46415a}.dark-mode .record-detail dt,.dark-mode .record-detail .detail-head{color:#b9b3ce}
+
+.finance-totals { margin-block: 1.25rem; }
+.finance-totals dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:1rem; margin:1rem 0; }
+.finance-totals dt { font-size:.85rem; opacity:.8; }
+.finance-totals dd { margin:.25rem 0 0; font-weight:700; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.account-search { background:transparent; color:inherit; border:1px solid #9189ab80; border-radius:.75rem; width:100%; padding:.8rem 1rem; margin-bottom:1rem; }

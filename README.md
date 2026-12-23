@@ -140,7 +140,7 @@ Useful entry points include `/api/auth/register`, `/api/auth/login`, `/api/auth/
 4. **Gap 8** — backend/src/app.js assembles the API. routes/ groups authentication, finance and administrator handlers. middleware/http.js handles sessions and errors. schemas.js validates records. services/ and repositories/ handle record mutations and shared queries.
 5. **Gap 9** — removed unused imports and redundant profile state. Admin list loads and retries now share one cancellable effect.
 6. **Gap 10** — loading, failure and retry views protect against misleading financial defaults. See UI10.
-7. **Gap 11: admin totals** — display and test budgets/goals counts and any authorized totals required by course documents.
+7. **Gap 11** — account search and all-month financial totals for the system and each selected owner. See F23 and UI11.
 8. **Gaps 12–16:** recover exact scope from the original checklist/course materials; **do not invent requirements**.
 
 The course presentation file itself was not located in the inspected repository tree; obtain it separately for a genuine Gap 4 review. Genuine team contribution evidence must come from real GitHub history, not fabricated commits.

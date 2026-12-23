@@ -107,3 +107,28 @@ test('admin can inspect and edit selected owner records without crossing tenant 
  const count=db.prepare("SELECT COUNT(*) AS n FROM sessions_audit WHERE action LIKE 'admin_record_update:%'").get().n;
  assert.equal(count,4);
 });
+
+test('admin totals isolate owners and count each amount once across months',async()=>{
+ const before=(await call('/admin/stats','GET',undefined,admin)).data;
+ const {user,token:member}=(await call('/auth/register','POST',{name:'Totals Test',email:'totals@example.test',password},null)).data;
+ const path='/admin/users/'+user.id+'/totals';
+ const read=async url=>(await call(url,'GET',undefined,admin)).data;
+ assert.equal((await call(path,'GET',undefined,member)).status,403);
+ assert.equal((await call(path,'GET',undefined,null)).status,401);
+ assert.equal((await call('/admin/users/999999/totals','GET',undefined,admin)).status,404);
+ const expected={transactions:2,income_cents:2755,expense_cents:425,budgets:2,budget_cents:3102,goals:2,target_cents:12000,saved_cents:1025};
+ assert.deepEqual(await read(path),Object.fromEntries(Object.keys(expected).map(k=>[k,0])));
+ const category_id=(await call('/categories','POST',{name:'Fixture',kind:'expense'},member)).data.id;
+ for(const [route,body] of [
+ ['transactions',{title:'Pay',kind:'income',amount:27.55,date:'2026-01-02'}],
+ ['transactions',{title:'Lunch',kind:'expense',amount:4.25,date:'2026-02-03',category_id}],
+ ['budgets',{category_id,month:'2026-01',amount:12.01}],
+ ['budgets',{category_id,month:'2026-02',amount:19.01}],
+ ['goals',{name:'One',target:100,saved:10.25}],
+ ['goals',{name:'Two',target:20,saved:0}]]){
+ assert.equal((await call('/'+route,'POST',body,member)).status,201);
+ }
+ assert.deepEqual(await read(path),expected);
+ const after=await read('/admin/stats');
+ for(const [key,value] of Object.entries(expected))assert.equal(after[key]-before[key],value,key);
+});

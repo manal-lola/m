@@ -41,7 +41,8 @@ Send `Authorization: Bearer <JWT>` for all protected endpoints; no password or h
 | GET | /summary | user/admin | month? | balance_cents,income_cents,expense_cents,by_category,month |
 | GET | /history | user/admin | month | six monthly income/expense totals |
 | GET | /admin/users | admin | — | user list (no hashes) |
-| GET | /admin/stats | admin | — | users,active,transactions,budgets,goals |
+| GET | /admin/stats | admin | — | users, active and system financial totals |
+| GET | /admin/users/:userId/totals | admin | positive userId | selected owner financial totals, 404 if absent |
 | PATCH | /admin/users/:id | admin | name?,email?,role?,active? | updated account |
 | GET | /admin/users/:userId/categories | admin | search?,page?,pageSize? | selected owner's categories |
 | GET | /admin/users/:userId/transactions | admin | month?,kind?,search?,page?,pageSize? | selected owner's transactions |
@@ -51,7 +52,7 @@ Send `Authorization: Bearer <JWT>` for all protected endpoints; no password or h
 | PUT | /admin/users/:userId/:type/:recordId | admin | original entity's full update schema | corrected record; owner preserved |
 
 
-The original personal/account contract has 34 REST endpoints, including 29 protected endpoints. The scoped admin extension adds 12 routes: four lists, four detail reads and four updates (46 routes total). Every business entity supports list, detail, creation, update, and deletion. Both roles may manage their own records. Only admins can manage user accounts or read/edit another selected owner's records. The extension deliberately has no cross-user POST or DELETE routes; a non-admin gets 403 and an out-of-scope record gets 404.
+The original personal/account contract has 34 REST endpoints, including 29 protected endpoints. The scoped admin extension adds 13 routes including owner totals, four lists, four detail reads and four updates (47 routes total). Every business entity supports list, detail, creation, update, and deletion. Both roles may manage their own records. Only admins can manage user accounts or read/edit another selected owner's records. The extension deliberately has no cross-user POST or DELETE routes; a non-admin gets 403 and an out-of-scope record gets 404.
 
 ### Optional pagination
 On four module lists, specifying page or pageSize returns:
@@ -70,3 +71,4 @@ page >= 1 and pageSize 1–100. Without page parameters, lists return arrays for
 {"code":0,"message":"ok","data":{"id":11,"user_id":1,"category_id":3,"title":"Coffee","amount_cents":450,"kind":"expense","date":"2026-12-23","note":"Cafe","created_at":"2026-12-23 09:00:00","category":"Food & drinks"}}
 ```
 IDs and timestamps are illustrative. Categories must belong to the signed-in account and match the transaction type. Budgets must reference an expense category. Positive amounts with <=2 decimal places are accepted. Category type cannot change if linked records exist. Google identity is only enabled with an authorized Google OAuth client; no bypass or dummy success.
+Financial totals span all months, including blocked accounts for system totals. Counts are transactions, budgets and goals. USD cents fields are income_cents, expense_cents, budget_cents (sum of limits), target_cents and saved_cents. Missing records contribute zero. Savings and budgets do not change ledger income or expenses.

@@ -1,3 +1,4 @@
+import { financialTotals } from "../repositories/totals.js";
 import { safe, id } from "../middleware/http.js";
 import { recordSchemas } from "../schemas.js";
 import { validMonth } from "../validation.js";
@@ -9,9 +10,7 @@ export function adminRoutes(app, { db, auth, records, admin }) {
     res.json({
       users: db.prepare("SELECT COUNT(*) n FROM users").get().n,
       active: db.prepare("SELECT COUNT(*) n FROM users WHERE active=1").get().n,
-      transactions: db.prepare("SELECT COUNT(*) n FROM transactions").get().n,
-      budgets: db.prepare("SELECT COUNT(*) n FROM budgets").get().n,
-      goals: db.prepare("SELECT COUNT(*) n FROM savings_goals").get().n,
+      ...financialTotals(db),
     }),
   );
   app.get("/api/admin/users", auth, admin, (_req, res) =>
@@ -80,6 +79,17 @@ export function adminRoutes(app, { db, auth, records, admin }) {
     if (!Number.isSafeInteger(n) || n < 1) throw new Error("Invalid ID");
     return db.prepare("SELECT id FROM users WHERE id=?").get(n)?.id ?? null;
   };
+  app.get(
+    "/api/admin/users/:userId/totals",
+    auth,
+    admin,
+    safe((req, res) => {
+      const owner = adminOwner(req);
+      if (owner === null)
+        return res.status(404).json({ error: "User not found" });
+      res.json(financialTotals(db, owner));
+    }),
+  );
   const adminRecordId = (req) => {
     const n = Number(req.params.recordId);
     if (!Number.isSafeInteger(n) || n < 1) throw new Error("Invalid ID");

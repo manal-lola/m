@@ -315,7 +315,12 @@
     "Financial data unavailable": "البيانات المالية غير متاحة",
     "We couldn't load your records. Check your connection and try again.": "تعذر تحميل سجلاتك. تحقق من اتصالك وحاول مجددًا.",
     "No records found.": "لم يتم العثور على سجلات.",
-    "Financial records": "السجلات المالية"
+    "Financial records": "السجلات المالية",
+    "Selected account · All months": "الحساب المحدد · جميع الأشهر",
+    "All accounts · All months": "جميع الحسابات · جميع الأشهر",
+    "Budget limits": "حدود الميزانيات",
+    "Goal targets": "المبالغ المستهدفة",
+    "Search by name or email": "البحث بالاسم أو البريد الإلكتروني"
   },
   "zh": {
     "Moneta — Money, made meaningful.": "Moneta — 轻松管理财务",
@@ -633,6 +638,11 @@
     "Financial data unavailable": "财务数据暂时不可用",
     "We couldn't load your records. Check your connection and try again.": "无法加载记录。请检查网络连接并重试。",
     "No records found.": "未找到记录。",
-    "Financial records": "财务记录"
+    "Financial records": "财务记录",
+    "Selected account · All months": "所选账户 · 所有月份",
+    "All accounts · All months": "所有账户 · 所有月份",
+    "Budget limits": "预算限额",
+    "Goal targets": "目标总额",
+    "Search by name or email": "搜索姓名或电子邮件"
   }
 }

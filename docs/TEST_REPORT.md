@@ -64,7 +64,7 @@ Severity reflects impact on the demo and user, independent of suite status. Thes
 |---|---|---|---|
 | B01 | High | FR-15. Admin accounts screen has no record editor. Personal URLs correctly reject a foreign ID in F21. | Fixed locally, F22 and UI06 |
 | B02 | High | FR-16. A rejected dashboard refresh clears busy state without a dedicated recovery view. Empty defaults may appear as real data. | Fixed locally, UI10 |
-| B03 | Medium | FR-14. Compare the five fields in admin stats with the three visible cards. Budgets and goals are omitted. | Open |
+| B03 | Medium | FR-14. Compare the five fields in admin stats with the three visible cards. Budgets and goals are omitted. | Fixed locally, F23 and UI11 |
 | C01 | Configuration | FR-04. F16 deliberately unsets the Google client. | Live provider login unverified |
 
 No pass is claimed here for real Google consent, production user data, load tolerance or exhaustive browser compatibility. F20 exercises an administrator's **own** records only.
@@ -84,3 +84,7 @@ Gap 8 regression check: all 29 backend cases passed after moving routes and midd
 Gap 9 regression check: six frontend tests, Vite build and UI06 passed after consolidating editor loading and removing unused bindings.
 
 **UI10 / FR-16 — Pass.** With the isolated admin signed in, abort the next summary request in Chromium and reload. Expect an error with no financial cards. Restore networking and click Retry. The error appeared, zero stat cards rendered during failure and Manage accounts returned after retry. UI06, six frontend tests and the Vite build also passed.
+
+**F23 / FR-14 — Pass.** Start with an empty owner. Verify zero totals and role checks, then create two transactions, two budgets and two goals across two months. Expected and observed system increments and owner amounts in cents were 2755 income, 425 expense, 3102 limits, 12000 target and 1025 saved. All three counts rose by two. Backend suite passed 30/30.
+
+**UI11 — Pass.** With one local fixture account, compare system and selected account panels against the database. Both showed $625 income, $21.25 expense, $125.25 budget, $500 target and $100.75 saved. Searching for an unknown account showed the empty state and searching a partial email restored the account. UI06, UI10, six frontend tests and production build passed.

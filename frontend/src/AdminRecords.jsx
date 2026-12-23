@@ -1,3 +1,4 @@
+import { FinancialTotals } from "./components/FinancialTotals.jsx";
 import { useEffect, useState } from "react";
 import { request } from "./api";
 import { usePreferences } from "./Preferences.jsx";
@@ -28,9 +29,15 @@ function fields(type, row) {
     };
   return { name: row.name, kind: row.kind };
 }
-export default function AdminRecords({ owner, onClose }) {
+export default function AdminRecords({
+  owner,
+  onClose,
+  onSaved,
+  type,
+  setType,
+}) {
   const { tr } = usePreferences();
-  const [type, setType] = useState("transactions");
+  const [totals, setTotals] = useState(null);
   const [rows, setRows] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -50,10 +57,12 @@ export default function AdminRecords({ owner, onClose }) {
     const itemsRequest = request(base + "/" + type);
     Promise.all([
       itemsRequest,
+      request(base + "/totals"),
       type === "categories" ? itemsRequest : request(base + "/categories"),
     ])
-      .then(([items, cats]) => {
+      .then(([items, stats, cats]) => {
         if (active) {
+          setTotals(stats);
           setRows(Array.isArray(items) ? items : items.items);
           setCategories(Array.isArray(cats) ? cats : cats.items);
         }
@@ -100,7 +109,7 @@ export default function AdminRecords({ owner, onClose }) {
         body,
       });
       setEditing(null);
-      load();
+      onSaved();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -136,6 +145,7 @@ export default function AdminRecords({ owner, onClose }) {
           {tr("Close")}
         </button>
       </div>
+      {!loading && !error && <FinancialTotals selected totals={totals} />}
       <div
         className="row-actions"
         style={{ margin: "16px 0", flexWrap: "wrap" }}

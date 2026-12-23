@@ -1,3 +1,4 @@
+import { FinancialTotals } from "../components/FinancialTotals.jsx";
 import { usePreferences } from "../Preferences.jsx";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -75,7 +76,9 @@ export function Dashboard({ user, setUser, logout, tell }) {
     [sort, setSort] = useState("newest"),
     [alerts, setAlerts] = useState(false),
     [adminEdit, setAdminEdit] = useState(null),
-    [adminOwner, setAdminOwner] = useState(null),
+    [adminId, setAdminId] = useState(null),
+    [accountQuery, setAccountQuery] = useState(""),
+    [recordType, setRecordType] = useState("transactions"),
     [listPage, setListPage] = useState(1),
     [detail, setDetail] = useState(null),
     [detailBusy, setDetailBusy] = useState(false);
@@ -101,6 +104,12 @@ export function Dashboard({ user, setUser, logout, tell }) {
     adminStats,
     refresh,
   } = useDashboard(month, user);
+  const adminOwner = users.find((u) => u.id === adminId);
+  const accounts = users.filter((u) =>
+    (u.name + " " + u.email)
+      .toLowerCase()
+      .includes(accountQuery.trim().toLowerCase()),
+  );
   const monthTransactions = transactions.filter((t) =>
     t.date.startsWith(month),
   );
@@ -1097,7 +1106,21 @@ export function Dashboard({ user, setUser, logout, tell }) {
                   helper={tr("System-wide records")}
                 />
               </div>
+              <section className="dash-card">
+                <FinancialTotals totals={adminStats} />
+              </section>
               <section className="dash-card admin-table">
+                <input
+                  className="account-search"
+                  type="search"
+                  aria-label={tr("Search by name or email")}
+                  placeholder={tr("Search by name or email")}
+                  value={accountQuery}
+                  onChange={(e) => setAccountQuery(e.target.value)}
+                />
+                {!accounts.length && (
+                  <p role="status">{tr("No records found.")}</p>
+                )}
                 <div className="table-scroll">
                   <table className="data-table">
                     <thead>
@@ -1110,7 +1133,7 @@ export function Dashboard({ user, setUser, logout, tell }) {
                       </tr>
                     </thead>
                     <tbody>
-                      {users.map((u) => (
+                      {accounts.map((u) => (
                         <tr key={u.id}>
                           <td>{u.name}</td>
                           <td>{u.email}</td>
@@ -1126,7 +1149,10 @@ export function Dashboard({ user, setUser, logout, tell }) {
                               </button>
                               <button
                                 className="table-action"
-                                onClick={() => setAdminOwner(u)}
+                                onClick={() => {
+                                  setAdminId(u.id);
+                                  setRecordType("transactions");
+                                }}
                               >
                                 <Wallet size={15} /> {tr("Financial records")}
                               </button>
@@ -1159,7 +1185,10 @@ export function Dashboard({ user, setUser, logout, tell }) {
                 <AdminRecords
                   key={adminOwner.id}
                   owner={adminOwner}
-                  onClose={() => setAdminOwner(null)}
+                  onClose={() => setAdminId(null)}
+                  onSaved={refresh}
+                  type={recordType}
+                  setType={setRecordType}
                 />
               )}
             </>
