@@ -116,6 +116,14 @@ The authoritative DDL is [database/schema.sql](../database/schema.sql). Eight ta
 
 User deletion cascades dependent data; deleting a category clears transaction category references and removes dependent budgets. All money is integer cents; API form input is expressed in decimal dollars. Foreign keys enabled each connection; WAL and Railway volume preserve existing data. The schema is idempotent; V7 adds indexes without dropping any data.
 
+### Why transactions retain their direction (Gap 12)
+
+A transaction records the direction of cash flow. A category restricts which direction can be assigned to that label. For categorized rows, category_id determines the allowed kind, although it does not identify a unique transaction. Keeping both fields introduces a transitive dependency in that subset. Strict 3NF across the entire physical schema remains unproven.
+
+The category foreign key is optional and uses ON DELETE SET NULL. An uncategorized payment must still reduce the balance, even after its label disappears. Deriving direction solely from categories would lose that information. We retain the existing fields and avoid rewriting any ledger data.
+
+The record service checks the category owner and kind on transaction writes and blocks direction changes for used categories with HTTP 409. Both member and administrator updates use this service. Direct SQL writes bypass that application rule. F24 checks that deleting a label preserves the expense and monthly totals. A future strict decomposition could move optional category assignments into a linking table, with an explicit consistency check and a verified migration.
+
 ## 3. REST design
 See [API.md](API.md). JSON envelope is consistently `{code,message,data}`, with HTTP status codes and 204 for successful DELETE. JWT credentials are sent in Authorization; protected access checks live user role, active flag and revocable session record.
 

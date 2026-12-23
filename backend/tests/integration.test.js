@@ -132,3 +132,22 @@ test('admin totals isolate owners and count each amount once across months',asyn
  const after=await read('/admin/stats');
  for(const [key,value] of Object.entries(expected))assert.equal(after[key]-before[key],value,key);
 });
+
+test('transaction direction remains stable when a category is removed',async()=>{
+ const {data:{token:member}}=await call('/auth/register','POST',{name:'Ledger Test',email:'ledger@example.test',password},null);
+ const category={name:'Fares',kind:'expense'};
+ const {data:{id}}=await call('/categories','POST',category,member);
+ const row={title:'Rail',date:'2026-03-01',amount:9.35,category_id:id,kind:'expense'};
+ assert.equal((await call('/transactions','POST',{...row,kind:'income'},member)).status,400);
+ const created=await call('/transactions','POST',row,member);
+ assert.equal(created.status,201);
+ assert.equal((await call('/categories/'+id,'PUT',{...category,kind:'income'},member)).status,409);
+ assert.equal((await call('/categories/'+id,'DELETE',undefined,member)).status,204);
+ const {data}=await call('/transactions/'+created.data.id,'GET',undefined,member);
+ assert.equal(data.category_id,null);
+ assert.equal(data.kind,'expense');
+ assert.equal(data.amount_cents,935);
+ const summary=await call('/summary?month=2026-03','GET',undefined,member);
+ assert.equal(summary.data.expense_cents,935);
+ assert.equal(summary.data.income_cents,0);
+});

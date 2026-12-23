@@ -88,3 +88,5 @@ Gap 9 regression check: six frontend tests, Vite build and UI06 passed after con
 **F23 / FR-14 — Pass.** Start with an empty owner. Verify zero totals and role checks, then create two transactions, two budgets and two goals across two months. Expected and observed system increments and owner amounts in cents were 2755 income, 425 expense, 3102 limits, 12000 target and 1025 saved. All three counts rose by two. Backend suite passed 30/30.
 
 **UI11 — Pass.** With one local fixture account, compare system and selected account panels against the database. Both showed $625 income, $21.25 expense, $125.25 budget, $500 target and $100.75 saved. Searching for an unknown account showed the empty state and searching a partial email restored the account. UI06, UI10, six frontend tests and production build passed.
+
+**F24 / Gap 12 — Pass.** In isolated SQLite, create an expense label. A mismatched transaction returned 400 and changing the used label to income returned 409. After deleting the label, the transaction retained 935 expense cents and a null category. The monthly summary returned 935 expense cents and zero income as expected. Backend tests passed 31/31.
