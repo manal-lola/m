@@ -68,3 +68,10 @@ Severity reflects impact on the demo and user, independent of suite status. Thes
 | C01 | Configuration | FR-04. F16 deliberately unsets the Google client. | Live provider login unverified |
 
 No pass is claimed here for real Google consent, production user data, load tolerance or exhaustive browser compatibility. F20 exercises an administrator's **own** records only.
+
+## Later change pending execution: administrator scoped records
+
+After this historical baseline, the `moneta-delivery` branch added owner-selected administrator list/detail/PUT routes for categories, transactions, budgets and savings goals, a React admin editor, and an additional HTTP integration case. The new test checks member 403 responses, anonymous 401 responses, ownership-preserving updates, wrong-owner 404 responses, unsupported create/delete, pagination, filters, and an admin correction audit entry.
+
+**Execution status: not run in this work environment.** Do not count the new test as passed or update the original 34-test baseline until a fresh `npm test --prefix backend`, frontend test suite and production build succeed. Follow with actual logged-in browser acceptance testing on an isolated development deployment.
+
