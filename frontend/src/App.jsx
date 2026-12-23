@@ -1,69 +1,236 @@
-import { DisplayControls, LanguagePicker, usePreferences } from './Preferences.jsx';
-import React,{useEffect,useMemo,useState,useRef} from 'react';
-import {ArrowRight,ArrowUpRight,ArrowDownLeft,ArrowLeft,Check,ChevronDown,ChevronRight,ChartNoAxesCombined,CircleDollarSign,Download,LayoutDashboard,LockKeyhole,LogOut,Menu,Plus,Search,ShieldCheck,SlidersHorizontal,Trash2,Wallet, X, Pencil, PieChart, CalendarDays, Users, Landmark, MoveRight, Eye, EyeOff, Moon, Sun, Bell, PanelLeftClose, Settings, ChevronUp} from 'lucide-react';
-import {AreaChart,Area,CartesianGrid,XAxis,YAxis,Tooltip,ResponsiveContainer,PieChart as RPieChart,Pie,Cell} from 'recharts';
-import {request,setToken,authToken} from './api';
-import Welcome from './Welcome.jsx';
-import AdminRecords from './AdminRecords.jsx';
-const fmt=(c=0)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(c/100);
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};const monthNow=()=>today().slice(0,7);
-const PIE=['#7150ef','#ffa75b','#37c0aa','#669ff5','#b7a8f5','#b0b5c7'];
-function MonthPicker({value,onChange,label}){
-  const {tr,lang}=usePreferences();
-  label??=tr('Select month');const [y,m]=value.split('-');const year=Number(y),now=new Date().getFullYear();const start=Math.min(now-20,year),end=Math.max(now+5,year);return <div className="month-picker" role="group" aria-label={label}><CalendarDays size={17}/><select aria-label={label+' '+tr('Month')} value={m} onChange={e=>onChange(y+'-'+e.target.value)}>{Array.from({length:12},(_,i)=><option key={i} value={String(i+1).padStart(2,'0')}>{new Date(2020,i,1).toLocaleString(lang,{month:'short'})}</option>)}</select><select aria-label={label+' '+tr('Year')} value={y} onChange={e=>onChange(e.target.value+'-'+m)}>{Array.from({length:end-start+1},(_,i)=><option key={i} value={start+i}>{start+i}</option>)}</select></div>}
-function Brand({light=false}){return <span className={'brand '+(light?'brand-light':'')}><span className="brand-mark"><Wallet size={21}/></span>moneta<span className="brand-dot">.</span></span>}
-function Notice({message,onClose}){
-  const {tr}=usePreferences();
-  return message&&<div className="notice"><span>{tr(message)}</span><button onClick={onClose} aria-label={tr("Dismiss")}><X size={15}/></button></div>}
-const publicRoute=()=>{const route=location.hash.slice(2);return route==='login'||route==='register'||route.startsWith('app/')?'auth':['home','features','about'].includes(route)?route:'home'};
-const dashboardRoute=role=>{const route=location.hash.slice(2).split('/')[1];return ['overview','transactions','budgets','goals','reports','categories','settings',...(role==='admin'?['admin']:[])].includes(route)?route:'overview'};
-function App(){
-  const {tr}=usePreferences();
-  const [user,setUser]=useState(null),[page,setPage]=useState(publicRoute),[authMode,setAuthMode]=useState(location.hash==='#/register'?'register':'login'),[loading,setLoading]=useState(!!authToken()),[notice,setNotice]=useState(''),[mobileMenu,setMobileMenu]=useState(false);const tell=e=>setNotice(typeof e==='string'?e:e?.message||tr("Something went wrong"));useEffect(()=>{if(authToken())request('/auth/me').then(d=>{setUser(d.user);setPage('dashboard')}).catch(e=>{if(e.status===401)setToken(null);else setNotice(e.message)}).finally(()=>setLoading(false));const reset=()=>{setUser(null);setAuthMode('login');setPage('auth');setNotice(tr("Your session ended. Please sign in again."))};window.addEventListener('moneta:unauthorized',reset);return()=>window.removeEventListener('moneta:unauthorized',reset)},[]);useEffect(()=>{if(user)return;const read=()=>{setPage(publicRoute());setAuthMode(location.hash==='#/register'?'register':'login')};window.addEventListener('hashchange',read);return()=>window.removeEventListener('hashchange',read)},[user]);function navigate(p){setPage(p);if(p!=='auth')location.hash=p==='dashboard'?'/app/overview':'/'+p;setMobileMenu(false);window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}function section(id){setPage('home');if(location.hash!=='#/home')history.replaceState(null,'',location.pathname+location.search+'#/home');setMobileMenu(false);requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})))}async function logout(){try{await request('/auth/logout',{method:'POST'})}catch(e){tell(tr("Signed out on this device. Server logout could not be confirmed."))}finally{setToken(null);setUser(null);navigate('home')}};if(loading)return <div className="loading-page"><Brand/><div className="spin"/></div>;return <><Notice message={notice} onClose={()=>setNotice('')}/>{user?<Dashboard user={user} setUser={setUser} logout={logout} tell={tell}/>:<div className={'public-site public-'+page}><div className="scenery" aria-hidden="true"/><header className="site-header wrap"><button className="logo-button" aria-label={tr("Moneta home")} onClick={()=>navigate('home')}><Brand light/></button><nav id="public-navigation" aria-label={tr("Main navigation")} className={mobileMenu?'site-nav visible':'site-nav'}><button onClick={()=>section('features')}>{tr("Features")}</button><button onClick={()=>section('how-it-works')}>{tr("How it works")}</button><button onClick={()=>section('faq')}>{tr("FAQs")}</button><button className="public-mobile-login" onClick={()=>{setAuthMode('login');location.hash='/login';navigate('auth')}}>{tr("Log in")}</button></nav><div className="header-actions"><DisplayControls/><button className="text-link" onClick={()=>{setAuthMode('login');location.hash='/login';navigate('auth')}}>{tr("Log in")}</button><button className="btn btn-cream btn-sm" onClick={()=>{setAuthMode('register');location.hash='/register';navigate('auth')}}>{tr("Get started")}</button></div><button className="mobile-toggle" onClick={()=>setMobileMenu(!mobileMenu)} aria-label={mobileMenu?tr("Close menu"):tr("Open menu")} aria-expanded={mobileMenu} aria-controls="public-navigation">{mobileMenu?<X/>:<Menu/>}</button></header>{page==='auth'?<Auth mode={authMode} setMode={mode=>{setAuthMode(mode);location.hash='/'+mode}} onBack={()=>navigate('home')} onSuccess={(data)=>{setToken(data.token,data.remember);setUser(data.user);navigate('dashboard')}} tell={tell}/>:page==='about'?<About onStart={()=>{setAuthMode('register');location.hash='/register';navigate('auth')}}/>:page==='features'?<Features onStart={()=>{setAuthMode('register');location.hash='/register';navigate('auth')}}/>:<Welcome onStart={()=>{setAuthMode('register');location.hash='/register';navigate('auth')}} onExplore={()=>section('features')} onFeatures={()=>navigate('features')}/>}<Footer go={navigate} auth={mode=>{setAuthMode(mode);location.hash='/'+mode;navigate('auth')}}/></div>}</>}
-function FeatureCard({icon,number,title,text}){return <article className="feature-card"><div className="feature-top"><span className="feature-icon">{icon}</span></div><h3>{title}</h3><p>{text}</p></article>}
-function Features({onStart}){
-  const {tr}=usePreferences();
-  return <main className="subpage wrap"><span className="eyebrow light">{tr("WHAT YOU CAN DO")}</span><h1>{tr("Everyday finances,")}<br/><em>{tr("beautifully simplified.")}</em></h1><p className="sublead">{tr("Build better habits one good decision at a time.")}</p><div className="subcards"><FeatureCard icon={<ArrowDownLeft/>} number="01" title={tr("Track transactions")} text={tr("Add income and expenses, search records, and see precisely where money goes.")}/><FeatureCard icon={<Wallet/>} number="02" title={tr("Create budgets")} text={tr("Plan monthly spending across the categories that matter to you.")}/><FeatureCard icon={<PieChart/>} number="03" title={tr("Understand patterns")} text={tr("Follow your monthly trends and category breakdowns without manual calculations.")}/></div><button className="btn btn-light" onClick={onStart}>{tr("Start tracking")} <ArrowUpRight size={17}/></button></main>}
-function About({onStart}){
-  const {tr}=usePreferences();
-  return <main className="subpage wrap"><span className="eyebrow light">{tr("OUR PURPOSE")}</span><h1>{tr("Make space for")}<br/><em>{tr("what matters.")}</em></h1><div className="about-grid"><div><p className="sublead">{tr("We believe clarity with money creates freedom in life.")}</p><button className="btn btn-light" onClick={onStart}>{tr("Make your first move")} <ArrowUpRight size={17}/></button></div><div className="about-note"><h3>{tr("Small steps. Big possibilities.")}</h3><p>{tr("Moneta is a personal finance and budget tracking app designed to make spending, saving, and planning feel more approachable. It helps you stay aware of your money through simple tools and thoughtful design.")}</p><p>{tr("Created as the T-06 Software Project Training project, with a focus on accessible, practical everyday finance.")}</p></div></div></main>}
-function Footer({go,auth}){
-  const {tr}=usePreferences();
-  return <footer className="site-footer"><div className="wrap footer-main"><div><Brand light/><p>{tr("Feel good about your finances.")}<br/>{tr("Live well, spend thoughtfully.")}</p></div><div className="footer-links"><div><strong>{tr("Explore")}</strong><button onClick={()=>go('home')}>{tr("Home")}</button><button onClick={()=>go('features')}>{tr("Features")}</button><button onClick={()=>go('about')}>{tr("About us")}</button></div><div><strong>{tr("Account")}</strong><button onClick={()=>auth('login')}>{tr("Log in")}</button><button onClick={()=>auth('register')}>{tr("Get started")}</button></div></div></div><div className="wrap footer-bottom"><span>© {new Date().getFullYear()} {tr("Moneta. Made for intentional living.")}</span><span>{tr("PERSONAL FINANCE, REIMAGINED.")}</span></div></footer>}
-function Auth({mode,setMode,onSuccess,onBack,tell}){
-  const {tr}=usePreferences();
-  const [name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[show,setShow]=useState(false),[remember,setRemember]=useState(false);const valid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())&&password.length>=8&&new TextEncoder().encode(password).length<=72&&(mode!=='register'||name.trim().length>=2);async function submit(e){e.preventDefault();if(!valid||busy)return;setBusy(true);try{const data=await request('/auth/'+(mode==='register'?'register':'login'),{method:'POST',body:{...(mode==='register'?{name}:{}),email,password,remember}});onSuccess({...data,remember})}catch(e){tell(e)}finally{setBusy(false)}}return <main className="auth-layout wrap"><div className="auth-copy"><span className="eyebrow light">{tr("YOUR NEXT CHAPTER")}</span><h1>{tr("Your money,")}<br/><em>{tr("your way.")}</em></h1><p>{tr("More confidence. Less complexity.")}<br/>{tr("That's a feeling worth investing in.")}</p><button className="back-link" onClick={onBack}><ArrowLeft size={17}/> {tr("Back to home")}</button></div><div className="auth-panel"><div className="auth-panel-top"><span className="auth-symbol">m<span>•</span></span><span>{tr("YOUR MONEY SPACE")}</span></div><h2>{mode==='register'?tr("Make yourself at home."):tr("Welcome back.")}</h2><p>{mode==='register'?tr("It starts with one small step."):tr("Let’s pick up where you left off.")}</p><form onSubmit={submit}>{mode==='register'&&<label>{tr("Full name")}<input required minLength={2} maxLength={50} value={name} onChange={e=>setName(e.target.value)} placeholder={tr("Your name")} autoComplete="name"/></label>}<label>{tr("Email address")}<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"/></label><label>{tr("Password")}<div className="password-wrap"><input required type={show?'text':'password'} minLength={8} maxLength={72} value={password} onChange={e=>setPassword(e.target.value)} placeholder={tr("At least 8 characters")} autoComplete={mode==='register'?'new-password':'current-password'}/><button type="button" aria-label={show?tr("Hide password"):tr("Show password")} onClick={()=>setShow(!show)}>{show?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></label>{mode==='register'&&<small className="password-strength">{password.length<8?tr("Use at least 8 characters"):password.length>=12&&/[^a-zA-Z0-9]/.test(password)?tr("Strong length and variety"):tr("Consider a longer unique password")}</small>}<label className="remember"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/> {tr("Remember me on this device")}</label><button disabled={busy||!valid} className="btn btn-dark auth-submit" type="submit">{busy?tr("Please wait..."):mode==='register'?tr("Create account"):tr("Log in")} <ArrowRight size={17}/></button></form><GoogleSignIn onSuccess={onSuccess} tell={tell}/><p className="auth-switch">{mode==='register'?tr("Already have an account?"):tr("New around here?")} <button onClick={()=>setMode(mode==='register'?'login':'register')}>{mode==='register'?tr("Log in"):tr("Create an account")}</button></p><div className="auth-security"><ShieldCheck size={16}/> {tr("Your information stays private and secure.")}</div></div></main>}
-function GoogleSignIn({onSuccess,tell}){
-  const {tr}=usePreferences();
-  const el=useRef(null),cb=useRef({onSuccess,tell}),[status,setStatus]=useState('loading');cb.current={onSuccess,tell};useEffect(()=>{let alive=true;request('/auth/google/config').then(async cfg=>{if(!alive)return;if(!cfg.clientId){setStatus('unconfigured');return}if(!window.google?.accounts?.id){await new Promise((resolve,reject)=>{let script=document.querySelector('script[data-moneta-google]');if(!script){script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.dataset.monetaGoogle='true';document.head.appendChild(script)}script.addEventListener('load',resolve,{once:true});script.addEventListener('error',reject,{once:true});setTimeout(reject,15000)})}if(!alive)return;window.google.accounts.id.initialize({client_id:cfg.clientId,nonce:cfg.nonce,callback:async response=>{try{const data=await request('/auth/google',{method:'POST',body:{credential:response.credential,nonce:cfg.nonce}});cb.current.onSuccess(data)}catch(e){cb.current.tell(e);setStatus('retry')}}});window.google.accounts.id.renderButton(el.current,{theme:'outline',size:'large',shape:'pill',text:'continue_with'});setStatus('ready')}).catch(()=>{if(alive)setStatus('error')});return()=>{alive=false}},[]);return <div className="google-auth"><div className="auth-divider"><span/>{tr("or")}<span/></div><div ref={el}/>{status!=='ready'&&<><button type="button" className="google-fallback" disabled><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v4h5.5a4.8 4.8 0 0 1-2 3.1v2.6h3.4c2-1.8 2.9-4.5 2.9-7.7Z"/><path fill="#34A853" d="M12 22c2.7 0 5-1 6.7-2.6l-3.4-2.6c-.9.6-2.1 1-3.3 1a6 6 0 0 1-5.7-4.1H2.8v2.7A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.3 13.7a6 6 0 0 1 0-3.4V7.6H2.8a10 10 0 0 0 0 8.8Z"/><path fill="#EA4335" d="M12 6.2c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 2.8 7.6l3.5 2.7A6 6 0 0 1 12 6.2Z"/></svg> {tr("Continue with Google")}</button><small>{status==='unconfigured'?tr("Google sign-in will be enabled when the OAuth client is configured."):status==='loading'?tr("Checking Google sign-in…"):tr("Google sign-in unavailable. Please reload or use email.")}</small></>}</div>}
-function Dashboard({user,setUser,logout,tell}){
-  const {tr,lang,dark,setDark}=usePreferences();
-  const [page,setPage]=useState(()=>dashboardRoute(user.role)),[month,setMonth]=useState(monthNow()),[transactions,setTransactions]=useState([]),[categories,setCategories]=useState([]),[budgets,setBudgets]=useState([]),[goals,setGoals]=useState([]),[summary,setSummary]=useState(null),[users,setUsers]=useState([]),[busy,setBusy]=useState(true),[modal,setModal]=useState(null),[search,setSearch]=useState(''),[filter,setFilter]=useState('all'),[sidebar,setSidebar]=useState(false),[collapsed,setCollapsed]=useState(false),[hidden,setHidden]=useState(()=>localStorage.getItem('moneta_balance_hidden_'+user.id)==='true'),[sort,setSort]=useState('newest'),[alerts,setAlerts]=useState(false),[history,setHistory]=useState([]),[profileName,setProfileName]=useState(user.name),[adminEdit,setAdminEdit]=useState(null),[adminOwner,setAdminOwner]=useState(null),[adminStats,setAdminStats]=useState(null),[listPage,setListPage]=useState(1),[detail,setDetail]=useState(null),[detailBusy,setDetailBusy]=useState(false);const detailSeq=useRef(0);const refreshId=useRef(0);function shiftMonth(delta){const d=new Date(month+'-01T12:00:00');d.setMonth(d.getMonth()+delta);setMonth(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}useEffect(()=>{localStorage.setItem('moneta_balance_hidden_'+user.id,String(hidden))},[hidden,user.id]);const refresh=async()=>{const seq=++refreshId.current;setBusy(true);try{const [t,c,b,s,g,h]=await Promise.all([request('/transactions?month='+month),request('/categories'),request('/budgets'),request('/summary?month='+month),request('/goals'),request('/history?month='+month)]);if(seq!==refreshId.current)return;setHistory(h);setGoals(g);setTransactions(t);setCategories(c);setBudgets(b);setSummary(s);if(user.role==='admin'){const [u,st]=await Promise.all([request('/admin/users'),request('/admin/stats')]);if(seq===refreshId.current){setUsers(u);setAdminStats(st)}}}catch(e){if(seq===refreshId.current)tell(e)}finally{if(seq===refreshId.current)setBusy(false)}};useEffect(()=>{refresh();return()=>{refreshId.current++}},[month,user.role]);const monthTransactions=transactions.filter(t=>t.date.startsWith(month));const shown=monthTransactions.filter(t=>(filter==='all'||t.kind===filter)&&(`${t.title} ${t.category||''} ${t.note||''}`.toLowerCase().includes(search.toLowerCase()))).sort((a,b)=>sort==='largest'?b.amount_cents-a.amount_cents:sort==='oldest'?a.date.localeCompare(b.date):b.date.localeCompare(a.date));const pages=Math.max(1,Math.ceil(shown.length/10)),currentPage=Math.min(listPage,pages);useEffect(()=>setListPage(1),[month,search,filter,sort]);async function view(type,item){const seq=++detailSeq.current;setDetail({type,item:null});setDetailBusy(true);try{const data=await request('/'+type+'/'+item.id);if(seq===detailSeq.current)setDetail({type,item:data})}catch(e){if(seq===detailSeq.current){setDetail(null);tell(e)}}finally{if(seq===detailSeq.current)setDetailBusy(false)}}const closeDetail=()=>{detailSeq.current++;setDetail(null);setDetailBusy(false)};const monthBudgets=budgets.filter(b=>b.month===month);const balance=summary?.balance_cents||0;const over=monthBudgets.filter(b=>b.spent_cents>=b.amount_cents);useEffect(()=>{const read=()=>setPage(dashboardRoute(user.role));window.addEventListener('hashchange',read);return()=>window.removeEventListener('hashchange',read)},[user.role]);const go=p=>{setPage(p);location.hash='/app/'+p;setSidebar(false)};async function remove(type,id){if(!window.confirm(tr("Delete this record? This cannot be undone.")))return;try{await request(`/${type}/${id}`,{method:'DELETE'});refresh()}catch(e){tell(e)}}function download(){const csv=['Date,Type,Title,Category,Amount,Note',...(page==='reports'?monthTransactions:shown).map(t=>[t.date,t.kind,t.title,t.category||'',(t.amount_cents/100).toFixed(2),t.note].map(x=>'"'+String(x??'').replace(/^[=+@\-\t\r]/,m=>"'"+m).replaceAll('"','""')+'"').join(','))].join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download=`moneta-transactions-${month}.csv`;a.click();URL.revokeObjectURL(url)}const chart=history.map(h=>({month:new Date(h.month+'-01T12:00:00').toLocaleString(lang,{month:'short'}),income:h.income_cents/100,expense:h.expense_cents/100}));const compare=(key)=>{const prev=history.at(-2)?.[key],now=summary?.[key]||0;return prev?`${((now-prev)/prev*100).toFixed(1)}% ${tr('vs previous month')}`:tr("No previous month baseline")};const pie=summary?.by_category.map(c=>({name:c.category,value:c.total/100}))||[];return <div className={'app-shell '+(dark?'dark-mode ':'')+(collapsed?'collapsed':'')}><aside className={'sidebar '+(sidebar?'sidebar-open':'')}><button className="dash-brand" onClick={()=>go('overview')}><Brand/></button><div className="sidebar-tag">{tr("YOUR WORKSPACE")}</div><nav className="side-nav"><button className={page==='overview'?'active':''} onClick={()=>go('overview')}><LayoutDashboard size={19}/> {tr("Overview")}</button><button className={page==='transactions'?'active':''} onClick={()=>go('transactions')}><ArrowDownLeft size={19}/> {tr("Transactions")}</button><button className={page==='budgets'?'active':''} onClick={()=>go('budgets')}><Wallet size={19}/> {tr("Budgets")}</button><button className={page==='goals'?'active':''} onClick={()=>go('goals')}><CircleDollarSign size={19}/> {tr("Savings goals")}</button><button className={page==='reports'?'active':''} onClick={()=>go('reports')}><ChartNoAxesCombined size={19}/> {tr("Reports")}</button><button className={page==='categories'?'active':''} onClick={()=>go('categories')}><SlidersHorizontal size={19}/> {tr("Categories")}</button>{user.role==='admin'&&<button className={page==='admin'?'active':''} onClick={()=>go('admin')}><Users size={19}/> {tr("Admin panel")}</button>}<button className={page==='settings'?'active':''} onClick={()=>go('settings')}><Settings size={19}/> {tr("Settings")}</button></nav><div className="sidebar-bottom"><button className="profile-bottom" aria-label={tr("Account settings")} onClick={()=>go('settings')}><span className="avatar">{user.name[0].toUpperCase()}</span><div><strong>{user.name}</strong><small>{user.role==='admin'?tr("Administrator"):tr("Personal account")}</small></div></button><div className="sidebar-tip"><span>✳ A LITTLE REMINDER</span><p>Little progress is still progress. You've got this.</p></div><button className="logout" onClick={logout}><LogOut size={18}/> {tr("Sign out")}</button></div></aside><div className="dash-main"><div className="scenery" aria-hidden="true"/><header className="dash-header"><button className="dash-mobile-menu" onClick={()=>setSidebar(!sidebar)}><Menu/></button><button className="desktop-collapse icon-btn" aria-label={tr("Toggle sidebar")} onClick={()=>setCollapsed(!collapsed)}><PanelLeftClose size={20}/></button><div className="breadcrumb">{tr("YOUR SPACE")} <ChevronRight size={14}/> <strong>{tr(({goals:tr("Savings goals"),admin:tr("Admin panel")})[page]||page[0].toUpperCase()+page.slice(1))}</strong></div><div className="dash-head-right"><button className="icon-btn" aria-label={tr("Toggle theme")} onClick={()=>setDark(!dark)}>{dark?<Sun size={19}/>:<Moon size={19}/>}</button><button className="icon-btn alert-button" aria-label={tr("Budget alerts")} onClick={()=>setAlerts(!alerts)}><Bell size={19}/>{over.length>0&&<i/>}</button>{alerts&&<div className="alert-popover"><strong>{tr("Budget alerts")}</strong>{over.length?over.map(b=><p key={b.id}>{b.category} {tr("reached its monthly limit.")}</p>):<p>{tr("No budget limits reached.")}</p>}</div>}<div className="date-controls"><button className="icon-btn" aria-label={tr("Previous month")} onClick={()=>shiftMonth(-1)}><ArrowLeft size={16}/></button><MonthPicker value={month} onChange={setMonth}/><button className="icon-btn" aria-label={tr("Next month")} onClick={()=>shiftMonth(1)}><ChevronRight size={17}/></button></div><button className="user-pill" aria-label={tr("Open account settings")} onClick={()=>go('settings')}><span>{user.name[0].toUpperCase()}</span><div><strong>{user.name}</strong><small>{user.role==='admin'?tr("Administrator"):tr("Personal account")}</small></div><ChevronDown size={15}/></button></div></header><main className="dash-content">{busy&&<div className="loading-banner" role="status"><span className="loading-shimmer"/> {tr("Loading your financial data…")}</div>}{page==='overview'?<><div className="dash-greeting"><div><span className="eyebrow">{tr("YOUR FINANCIAL SNAPSHOT")}</span><h1>{tr("Hello,")} {user.name.split(' ')[0]}.</h1><p>{tr("Your financial overview for")} {new Date(month+'-01T12:00:00').toLocaleString(lang,{month:'long',year:'numeric'})}.</p></div><button className="btn btn-dark" onClick={()=>setModal({type:'transactions'})}><Plus size={18}/> {tr("Add transaction")}</button></div><div className="stats-grid"><Stat label={tr("Total balance")} value={hidden?'••••••':fmt(balance)} icon={<button className="balance-toggle" aria-label={tr("Toggle balance visibility")} onClick={()=>setHidden(!hidden)}>{hidden?<EyeOff size={19}/>:<Eye size={19}/>}</button>} kind="balance" helper={tr("Through selected month")}/><Stat label={tr("Income")} value={fmt(summary?.income_cents)} icon={<ArrowDownLeft/>} kind="income" helper={compare('income_cents')}/><Stat label={tr("Expenses")} value={fmt(summary?.expense_cents)} icon={<ArrowUpRight/>} kind="expense" helper={compare('expense_cents')}/></div><div className="insight-grid"><section className="dash-card wide"><div className="card-heading"><div><span className="eyebrow">{tr("MONEY IN & OUT")}</span><h3>{tr("Cash flow")}</h3></div><span className="muted-small">{tr("Last 6 months")}</span></div><div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chart} margin={{top:15,right:8,left:-22,bottom:0}}><defs><linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7755ee" stopOpacity=".23"/><stop offset="1" stopColor="#7755ee" stopOpacity="0"/></linearGradient></defs><CartesianGrid vertical={false} stroke="#e9e9f0" strokeDasharray="4 4"/><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill:'#858898',fontSize:12}}/><YAxis axisLine={false} tickLine={false} tick={{fill:'#858898',fontSize:12}}/><Tooltip formatter={v=>'$'+Number(v).toFixed(2)}/><Area type="monotone" dataKey="income" name="Income" stroke="#7150ef" strokeWidth={2.5} fill="url(#incomeFill)"/><Area type="monotone" dataKey="expense" name="Expenses" stroke="#fa9767" strokeWidth={2} fill="transparent"/></AreaChart></ResponsiveContainer></div><div className="chart-legend"><span><i className="legend-dot green"/> {tr("Income")}</span><span><i className="legend-dot sand"/> {tr("Expenses")}</span></div></section><section className="dash-card"><div className="card-heading"><div><span className="eyebrow">{tr("WHERE IT GOES")}</span><h3>{tr("Spending by category")}</h3></div></div>{pie.length?<div className="overview-pie"><div className="pie-wrap"><ResponsiveContainer width="100%" height="100%"><RPieChart><Pie data={pie} dataKey="value" nameKey="name" innerRadius={63} outerRadius={92} paddingAngle={3}>{pie.map((_,i)=><Cell key={i} fill={PIE[i%PIE.length]}/>)}</Pie><Tooltip formatter={v=>'$'+Number(v).toFixed(2)}/></RPieChart></ResponsiveContainer><div className="pie-center"><strong>{fmt(summary?.expense_cents)}</strong><small>{tr("Spent")}</small></div></div><div className="pie-list">{pie.map((p,i)=><div key={p.name}><span><i style={{background:PIE[i%PIE.length]}}/>{p.name}</span><strong>{summary.expense_cents?Math.round(p.value*10000/summary.expense_cents):0}%</strong></div>)}</div></div>:<Empty text={tr("Your category breakdown will appear here after adding expenses.")}/>}</section></div><div className="insight-grid"><section className="dash-card"><div className="card-heading"><div><span className="eyebrow">{tr("THE LATEST")}</span><h3>{tr("Recent transactions")}</h3></div><button className="view-all" onClick={()=>go('transactions')}>{tr("View all")} <ArrowRight size={16}/></button></div><TransactionTable rows={monthTransactions.slice(0,5)} view={t=>view('transactions',t)} edit={t=>setModal({type:'transactions',item:t})} remove={id=>remove('transactions',id)} compact/></section><section className="dash-card"><div className="card-heading"><h3>{tr("Budget overview")}</h3><button className="view-all" onClick={()=>go('budgets')}>{tr("View all")}</button></div><div className="budget-preview">{monthBudgets.length?monthBudgets.map((b,i)=><div key={b.id}><div className="budget-line"><strong>{b.category}</strong><small>{fmt(b.spent_cents)} / {fmt(b.amount_cents)}</small></div><div className="budget-track"><i style={{display:'block',height:'100%',width:Math.min(100,b.spent_cents/b.amount_cents*100)+'%',background:PIE[i%PIE.length]}}/></div></div>):<Empty text={tr("Set a monthly budget to track your progress.")} action={()=>setModal({type:'budgets'})}/>}</div></section></div></>:page==='transactions'?<><PageHeading eyebrow={tr("THE DETAILS")} title={tr("Your transactions")} description={tr("Every little expense, every big win. Keep it all in one place.")} action={<button className="btn btn-dark" onClick={()=>setModal({type:'transactions'})}><Plus size={17}/> {tr("New transaction")}</button>}/><section className="dash-card"><div className="table-tools"><div className="searchbox"><Search size={17}/><input placeholder={tr("Search transactions...")} value={search} onChange={e=>setSearch(e.target.value)}/></div><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">{tr("All types")}</option><option value="income">{tr("Income")}</option><option value="expense">{tr("Expenses")}</option></select><select aria-label={tr("Sort transactions")} value={sort} onChange={e=>setSort(e.target.value)}><option value="newest">{tr("Newest first")}</option><option value="oldest">{tr("Oldest first")}</option><option value="largest">{tr("Largest amount")}</option></select><button className="export-btn" onClick={download}><Download size={17}/> {tr("Export CSV")}</button></div><TransactionTable rows={shown.slice((currentPage-1)*10,currentPage*10)} view={t=>view('transactions',t)} edit={t=>setModal({type:'transactions',item:t})} remove={id=>remove('transactions',id)}/><div className="pagination"><span>{shown.length?((currentPage-1)*10+1)+'–'+Math.min(currentPage*10,shown.length)+' of '+shown.length:tr("No matching transactions")}</span><div><button className="icon-btn" aria-label={tr("Previous page")} disabled={currentPage===1} onClick={()=>setListPage(currentPage-1)}><ArrowLeft size={17}/></button><span>{tr("Page")} {currentPage} {tr("of")} {pages}</span><button className="icon-btn" aria-label={tr("Next page")} disabled={currentPage===pages} onClick={()=>setListPage(currentPage+1)}><ChevronRight size={17}/></button></div></div></section></>:page==='budgets'?<><PageHeading eyebrow={tr("PLAN WITH PURPOSE")} title={tr("Monthly budgets")} description={tr("Give your money a direction, without giving up what you love.")} action={<button className="btn btn-dark" onClick={()=>setModal({type:'budgets'})}><Plus size={17}/> {tr("Set a budget")}</button>}/><div className="budget-grid">{monthBudgets.length?monthBudgets.map(b=><div className="dash-card budget-card" key={b.id}><div className="budget-top"><div className="category-icon"><Wallet size={20}/></div><div className="row-actions"><button onClick={()=>setModal({type:'budgets',item:b})}><Pencil size={15}/></button><button onClick={()=>remove('budgets',b.id)}><Trash2 size={15}/></button></div></div><h3><button className="record-link" onClick={()=>view('budgets',b)}>{b.category}</button></h3><p><strong>{fmt(b.spent_cents)}</strong> {tr("of")} {fmt(b.amount_cents)} {tr("used")}</p><div className="budget-track"><i style={{width:Math.min(100,b.spent_cents/b.amount_cents*100)+'%',background:b.spent_cents>b.amount_cents?'#bd766b':'#7755ee'}}/></div><small>{Math.round(b.spent_cents/b.amount_cents*100)}{tr("% of your monthly limit")}</small></div>):<div className="dash-card full"><Empty text={tr("No budgets yet for this month. Start with one spending category.")} action={()=>setModal({type:'budgets'})}/></div>}</div></> :page==='goals'?<><PageHeading eyebrow={tr("SAVINGS")} title={tr("Savings goals")} description={tr("Track money set aside for your goals.")} action={<button className="btn btn-dark" onClick={()=>setModal({type:'goals'})}><Plus size={17}/> {tr("New goal")}</button>}/><div className="budget-grid">{goals.length?goals.map(g=><section key={g.id} className="dash-card budget-card"><div className="budget-top"><div className="category-icon"><CircleDollarSign size={20}/></div><div className="row-actions"><button aria-label={tr("Edit goal")} onClick={()=>setModal({type:'goals',item:g})}><Pencil size={15}/></button><button aria-label={tr("Delete goal")} onClick={()=>remove('goals',g.id)}><Trash2 size={15}/></button></div></div><h3><button className="record-link" onClick={()=>view('goals',g)}>{g.name}</button></h3><p><strong>{fmt(g.saved_cents)}</strong> {tr("of")} {fmt(g.target_cents)} {tr("saved")}</p><div className="goal-progress"><i style={{width:Math.min(100,g.saved_cents/g.target_cents*100)+'%'}}/></div><small>{Math.round(g.saved_cents/g.target_cents*100)}{tr("% complete")}</small></section>):<section className="dash-card full"><p>{tr("No savings goals yet.")}</p><button className="btn btn-dark" onClick={()=>setModal({type:'goals'})}>{tr("Create your first goal")}</button></section>}</div></>:page==='reports'?<><PageHeading eyebrow={tr("REPORTS")} title={tr("Monthly report")} description={tr("Review your income, expenses and category breakdown.")} action={<button className="btn btn-dark" onClick={download}><Download size={17}/> {tr("Export transactions")}</button>}/><div className="stats-grid"><Stat label={tr("Net cash flow")} value={fmt((summary?.income_cents||0)-(summary?.expense_cents||0))} icon={<Wallet/>} kind="balance" helper={month}/><Stat label={tr("Income")} value={fmt(summary?.income_cents)} icon={<ArrowDownLeft/>} kind="income" helper={month}/><Stat label={tr("Expenses")} value={fmt(summary?.expense_cents)} icon={<ArrowUpRight/>} kind="expense" helper={month}/></div><section className="dash-card" style={{marginTop:20}}><h3>{tr("Spending by category")}</h3><div className="budget-preview">{pie.map((p,i)=><div key={p.name}><div className="budget-line"><strong>{p.name}</strong><span>{fmt(p.value*100)}</span></div><div className="goal-progress"><i style={{background:PIE[i%PIE.length],width:(summary.expense_cents?p.value*10000/summary.expense_cents:0)+'%'}}/></div></div>)}{!pie.length&&<p>{tr("No expenses this month.")}</p>}</div></section></>:page==='categories'?<><PageHeading eyebrow={tr("KEEP IT ORGANIZED")} title={tr("Your categories")} description={tr("Personalize the way you organize your money.")} action={<button className="btn btn-dark" onClick={()=>setModal({type:'categories'})}><Plus size={17}/> {tr("Add category")}</button>}/><div className="category-grid">{categories.map(c=><div className="dash-card cat-card" key={c.id}><div className="category-icon">{c.kind==='income'?<ArrowDownLeft size={20}/>:<ArrowUpRight size={20}/>}</div><div><h3><button className="record-link" onClick={()=>view('categories',c)}>{c.name}</button></h3><small>{c.kind==='income'?tr('Income'):tr('Expense')}</small></div><div className="row-actions"><button onClick={()=>setModal({type:'categories',item:c})}><Pencil size={15}/></button><button onClick={()=>remove('categories',c.id)}><Trash2 size={15}/></button></div></div>)}</div></>:page==='settings'?<SettingsPage user={user} setUser={setUser} dark={dark} setDark={setDark} hidden={hidden} setHidden={setHidden} tell={tell} logout={logout}/>:page==='admin'?<><PageHeading eyebrow={tr("ADMINISTRATOR")} title={tr("Manage accounts")} description={tr("Manage accounts, permissions and system-wide activity.")}/><div className="stats-grid"><Stat label={tr("Total users")} value={adminStats?.users??'—'} icon={<Users/>} kind="income" helper={tr("Registered accounts")}/><Stat label={tr("Active users")} value={adminStats?.active??'—'} icon={<ShieldCheck/>} kind="income" helper={tr("Access enabled")}/><Stat label={tr("Transactions")} value={adminStats?.transactions??'—'} icon={<ChartNoAxesCombined/>} kind="expense" helper={tr("System-wide records")}/></div><section className="dash-card admin-table"><div className="table-scroll"><table className="data-table"><thead><tr><th>{tr("Name")}</th><th>{tr("Email")}</th><th>{tr("Role")}</th><th>{tr("Status")}</th><th>{tr("Action")}</th></tr></thead><tbody>{users.map(u=><tr key={u.id}><td>{u.name}</td><td>{u.email}</td><td>{u.role}</td><td>{u.active?tr("Active"):tr("Blocked")}</td><td><div className="row-actions"><button className="table-action" onClick={()=>setAdminEdit({...u})}><Pencil size={15}/> {tr("Edit")}</button><button className="table-action" onClick={()=>setAdminOwner(u)}><Wallet size={15}/> {tr("Financial records")}</button><button className="table-action" disabled={u.id===user.id} onClick={async()=>{try{await request(`/admin/users/${u.id}`,{method:'PATCH',body:{active:!u.active}});refresh()}catch(e){tell(e)}}}>{u.active?tr("Block"):tr("Restore")}</button></div></td></tr>)}</tbody></table></div></section>{adminOwner&&<AdminRecords key={adminOwner.id} owner={adminOwner} onClose={()=>setAdminOwner(null)}/>}</>:null}<div className="dash-end">{tr("Moneta · Personal finance workspace")}</div></main></div>{adminEdit&&<div className="modal-backdrop"><form className="modal" onSubmit={async e=>{e.preventDefault();try{const d=await request('/admin/users/'+adminEdit.id,{method:'PATCH',body:{name:adminEdit.name,email:adminEdit.email,role:adminEdit.role}});if(d.id===user.id){setUser({...user,name:d.name,email:d.email});setProfileName(d.name)}setAdminEdit(null);refresh();tell(tr("Account updated"))}catch(e){tell(e)}}}><h2>{tr("Edit account")}</h2><label>{tr("Name")}<input required minLength={2} maxLength={50} value={adminEdit.name} onChange={e=>setAdminEdit({...adminEdit,name:e.target.value})}/></label><label>{tr("Email")}<input type="email" required value={adminEdit.email} onChange={e=>setAdminEdit({...adminEdit,email:e.target.value})}/></label><label>{tr("Role")}<select disabled={adminEdit.id===user.id} value={adminEdit.role} onChange={e=>setAdminEdit({...adminEdit,role:e.target.value})}><option value="user">{tr("User")}</option><option value="admin">{tr("Administrator")}</option></select></label><div className="modal-actions"><button type="button" className="btn btn-cancel" onClick={()=>setAdminEdit(null)}>{tr("Cancel")}</button><button className="btn btn-dark">{tr("Save account")}</button></div></form></div>}{detail&&<RecordDetail detail={detail} busy={detailBusy} close={closeDetail} edit={()=>{const copy=detail;closeDetail();setModal(copy)}}/>}{modal&&<RecordModal modal={modal} month={month} categories={categories} close={()=>setModal(null)} saved={record=>{setModal(null);const next=record?.date?.slice(0,7)||record?.month;if(next&&next!==month)setMonth(next);else refresh();tell(tr("Changes saved successfully."))}} tell={tell}/>}</div>}
-function SettingsPage({user,setUser,dark,setDark,hidden,setHidden,tell,logout}){
-  const {tr}=usePreferences();
-  
- const [name,setName]=useState(user.name),[saving,setSaving]=useState(false),[status,setStatus]=useState(null);
- useEffect(()=>{setName(user.name);setStatus(null)},[user.id]);
- async function save(e){e.preventDefault();const next=name.trim();if(next.length<2){setStatus({ok:false,text:tr("Enter at least two characters.")});return}setSaving(true);setStatus(null);try{const d=await request('/auth/me',{method:'PATCH',body:{name:next}});if(!d?.user?.id)throw Error(tr("The server returned an invalid account."));setUser(d.user);setName(d.user.name);setStatus({ok:true,text:tr("Profile saved successfully.")});tell(tr("Profile saved successfully."))}catch(e){setStatus({ok:false,text:e.message})}finally{setSaving(false)}}
- return <><PageHeading eyebrow={tr("YOUR ACCOUNT")} title={tr("Settings")} description={tr("Manage your personal details, appearance and account security.")}/><div className="settings-layout"><form className="dash-card settings-card" onSubmit={save}><div className="settings-title"><span className="settings-avatar">{(user.name||'?').slice(0,1).toUpperCase()}</span><div><h3>{tr("Personal information")}</h3><p>{tr("Your profile and sign-in identity.")}</p></div></div><label htmlFor="profile-name">{tr("Display name")}</label><input id="profile-name" required minLength={2} maxLength={50} autoComplete="name" value={name} onChange={e=>{setName(e.target.value);setStatus(null)}}/><label htmlFor="profile-email">{tr("Email address")}</label><input id="profile-email" type="email" value={user.email} readOnly aria-describedby="email-help"/><small id="email-help" className="settings-hint">{tr("This is your sign-in email. It cannot be changed from this form.")}</small><div className="settings-save"><button className="btn btn-dark" type="submit" disabled={saving||name.trim()===user.name||name.trim().length<2}>{saving?tr("Saving…"):tr("Save profile")} <Check size={16}/></button><button type="button" className="settings-reset" disabled={saving||name===user.name} onClick={()=>{setName(user.name);setStatus(null)}}>{tr("Cancel changes")}</button></div>{status&&<p className={'settings-feedback '+(status.ok?'ok':'error')} role={status.ok?'status':'alert'}>{status.text}</p>}</form><section className="dash-card settings-card"><div className="settings-title"><span className="settings-icon"><SlidersHorizontal size={23}/></span><div><h3>{tr("Preferences")}</h3><p>{tr("Make Moneta feel like your own.")}</p></div></div><div className="settings-preference"><strong>{tr("Language")}</strong><LanguagePicker/></div><div className="settings-preference"><div><strong>{tr("Appearance")}</strong><small>{tr("Choose your preferred theme.")}</small></div><div className="theme-options" role="group" aria-label={tr("Appearance")}><button type="button" aria-pressed={!dark} onClick={()=>setDark(false)}><Sun size={16}/> {tr("Light")}</button><button type="button" aria-pressed={dark} onClick={()=>setDark(true)}><Moon size={16}/> {tr("Dark")}</button></div></div><div className="settings-preference"><div><strong>{tr("Hide balance")}</strong><small>{tr("Mask your dashboard balance on this device.")}</small></div><button className={'settings-toggle '+(hidden?'on':'')} type="button" role="switch" aria-label={tr("Hide balance")} aria-checked={hidden} onClick={()=>setHidden(!hidden)}><span/></button></div><div className="settings-preference"><div><strong>{tr("Account type")}</strong><small>{user.role==='admin'?tr("Administrator"):tr("Personal account")}</small></div><ShieldCheck size={21}/></div><small className="settings-hint">{tr("Appearance and privacy preferences are saved on this device automatically.")}</small></section><PasswordSettings tell={tell}/><section className="dash-card settings-card"><div className="settings-title"><span className="settings-icon"><LogOut size={22}/></span><div><h3>{tr("Session")}</h3><p>{tr("Sign out safely when you are finished.")}</p></div></div><button type="button" className="btn btn-dark" onClick={logout}>{tr("Sign out")} <LogOut size={17}/></button></section></div></>
+import { DisplayControls, usePreferences } from "./Preferences.jsx";
+import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { request, setToken, authToken } from "./api";
+import Welcome from "./Welcome.jsx";
+import { Features, About, Footer } from "./pages/Public.jsx";
+import { Auth } from "./pages/Auth.jsx";
+import { Dashboard } from "./pages/Dashboard.jsx";
+import { Brand, Notice } from "./components/Common.jsx";
+import { publicRoute } from "./utils/routes.js";
+function App() {
+  const { tr } = usePreferences();
+  const [user, setUser] = useState(null),
+    [page, setPage] = useState(publicRoute),
+    [authMode, setAuthMode] = useState(
+      location.hash === "#/register" ? "register" : "login",
+    ),
+    [loading, setLoading] = useState(!!authToken()),
+    [notice, setNotice] = useState(""),
+    [mobileMenu, setMobileMenu] = useState(false);
+  const tell = (e) =>
+    setNotice(
+      typeof e === "string" ? e : e?.message || tr("Something went wrong"),
+    );
+  useEffect(() => {
+    if (authToken())
+      request("/auth/me")
+        .then((d) => {
+          setUser(d.user);
+          setPage("dashboard");
+        })
+        .catch((e) => {
+          if (e.status === 401) setToken(null);
+          else setNotice(e.message);
+        })
+        .finally(() => setLoading(false));
+    const reset = () => {
+      setUser(null);
+      setAuthMode("login");
+      setPage("auth");
+      setNotice(tr("Your session ended. Please sign in again."));
+    };
+    window.addEventListener("moneta:unauthorized", reset);
+    return () => window.removeEventListener("moneta:unauthorized", reset);
+  }, []);
+  useEffect(() => {
+    if (user) return;
+    const read = () => {
+      setPage(publicRoute());
+      setAuthMode(location.hash === "#/register" ? "register" : "login");
+    };
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [user]);
+  function navigate(p) {
+    setPage(p);
+    if (p !== "auth")
+      location.hash = p === "dashboard" ? "/app/overview" : "/" + p;
+    setMobileMenu(false);
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
+  function section(id) {
+    setPage("home");
+    if (location.hash !== "#/home")
+      history.replaceState(
+        null,
+        "",
+        location.pathname + location.search + "#/home",
+      );
+    setMobileMenu(false);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() =>
+        document
+          .getElementById(id)
+          ?.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+              .matches
+              ? "instant"
+              : "smooth",
+          }),
+      ),
+    );
+  }
+  async function logout() {
+    try {
+      await request("/auth/logout", { method: "POST" });
+    } catch (e) {
+      tell(
+        tr("Signed out on this device. Server logout could not be confirmed."),
+      );
+    } finally {
+      setToken(null);
+      setUser(null);
+      navigate("home");
+    }
+  }
+  if (loading)
+    return (
+      <div className="loading-page">
+        <Brand />
+        <div className="spin" />
+      </div>
+    );
+  return (
+    <>
+      <Notice message={notice} onClose={() => setNotice("")} />
+      {user ? (
+        <Dashboard user={user} setUser={setUser} logout={logout} tell={tell} />
+      ) : (
+        <div className={"public-site public-" + page}>
+          <div className="scenery" aria-hidden="true" />
+          <header className="site-header wrap">
+            <button
+              className="logo-button"
+              aria-label={tr("Moneta home")}
+              onClick={() => navigate("home")}
+            >
+              <Brand light />
+            </button>
+            <nav
+              id="public-navigation"
+              aria-label={tr("Main navigation")}
+              className={mobileMenu ? "site-nav visible" : "site-nav"}
+            >
+              <button onClick={() => section("features")}>
+                {tr("Features")}
+              </button>
+              <button onClick={() => section("how-it-works")}>
+                {tr("How it works")}
+              </button>
+              <button onClick={() => section("faq")}>{tr("FAQs")}</button>
+              <button
+                className="public-mobile-login"
+                onClick={() => {
+                  setAuthMode("login");
+                  location.hash = "/login";
+                  navigate("auth");
+                }}
+              >
+                {tr("Log in")}
+              </button>
+            </nav>
+            <div className="header-actions">
+              <DisplayControls />
+              <button
+                className="text-link"
+                onClick={() => {
+                  setAuthMode("login");
+                  location.hash = "/login";
+                  navigate("auth");
+                }}
+              >
+                {tr("Log in")}
+              </button>
+              <button
+                className="btn btn-cream btn-sm"
+                onClick={() => {
+                  setAuthMode("register");
+                  location.hash = "/register";
+                  navigate("auth");
+                }}
+              >
+                {tr("Get started")}
+              </button>
+            </div>
+            <button
+              className="mobile-toggle"
+              onClick={() => setMobileMenu(!mobileMenu)}
+              aria-label={mobileMenu ? tr("Close menu") : tr("Open menu")}
+              aria-expanded={mobileMenu}
+              aria-controls="public-navigation"
+            >
+              {mobileMenu ? <X /> : <Menu />}
+            </button>
+          </header>
+          {page === "auth" ? (
+            <Auth
+              mode={authMode}
+              setMode={(mode) => {
+                setAuthMode(mode);
+                location.hash = "/" + mode;
+              }}
+              onBack={() => navigate("home")}
+              onSuccess={(data) => {
+                setToken(data.token, data.remember);
+                setUser(data.user);
+                navigate("dashboard");
+              }}
+              tell={tell}
+            />
+          ) : page === "about" ? (
+            <About
+              onStart={() => {
+                setAuthMode("register");
+                location.hash = "/register";
+                navigate("auth");
+              }}
+            />
+          ) : page === "features" ? (
+            <Features
+              onStart={() => {
+                setAuthMode("register");
+                location.hash = "/register";
+                navigate("auth");
+              }}
+            />
+          ) : (
+            <Welcome
+              onStart={() => {
+                setAuthMode("register");
+                location.hash = "/register";
+                navigate("auth");
+              }}
+              onExplore={() => section("features")}
+              onFeatures={() => navigate("features")}
+            />
+          )}
+          <Footer
+            go={navigate}
+            auth={(mode) => {
+              setAuthMode(mode);
+              location.hash = "/" + mode;
+              navigate("auth");
+            }}
+          />
+        </div>
+      )}
+    </>
+  );
 }
-function PasswordSettings({tell}){
-  const {tr}=usePreferences();
-  const [old,setOld]=useState(''),[next,setNext]=useState(''),[confirm,setConfirm]=useState(''),[show,setShow]=useState(false),[busy,setBusy]=useState(false),[status,setStatus]=useState(null);const valid=next.length>=12&&new TextEncoder().encode(next).length<=72&&next===confirm&&next!==old;
- async function save(e){e.preventDefault();if(!valid||!old){setStatus({ok:false,text:tr("Enter your current password and matching new passwords (12+ characters, maximum 72 UTF-8 bytes).")});return}setBusy(true);setStatus(null);try{await request('/auth/password',{method:'PATCH',body:{currentPassword:old,newPassword:next}});setOld('');setNext('');setConfirm('');setStatus({ok:true,text:tr("Password updated. Other sessions have been signed out.")});tell(tr("Password updated successfully."))}catch(e){setStatus({ok:false,text:e.message})}finally{setBusy(false)}}
- return <form className="dash-card settings-card password-settings" onSubmit={save}><div className="settings-title"><span className="settings-icon"><LockKeyhole size={22}/></span><div><h3>{tr("Security")}</h3><p>{tr("Update your password and protect your account.")}</p></div></div><label htmlFor="old-pass">{tr("Current password")}</label><input id="old-pass" type={show?'text':'password'} required autoComplete="current-password" value={old} onChange={e=>{setOld(e.target.value);setStatus(null)}}/><label htmlFor="new-pass">{tr("New password")}</label><input id="new-pass" type={show?'text':'password'} minLength={12} required autoComplete="new-password" value={next} onChange={e=>{setNext(e.target.value);setStatus(null)}}/><small className="settings-hint">{tr("At least 12 characters, maximum 72 UTF-8 bytes.")}</small><label htmlFor="confirm-pass">{tr("Confirm new password")}</label><input id="confirm-pass" type={show?'text':'password'} required autoComplete="new-password" value={confirm} onChange={e=>{setConfirm(e.target.value);setStatus(null)}}/>{confirm&&next!==confirm&&<small className="settings-feedback error">{tr("Passwords do not match.")}</small>}<label className="settings-show"><input type="checkbox" checked={show} onChange={e=>setShow(e.target.checked)}/> {tr("Show passwords")}</label><button type="submit" className="btn btn-dark" disabled={busy||!old||!valid}>{busy?tr("Updating…"):tr("Update password")} <LockKeyhole size={16}/></button>{status&&<p className={'settings-feedback '+(status.ok?'ok':'error')} role={status.ok?'status':'alert'}>{status.text}</p>}</form>}
-function PageHeading({eyebrow,title,description,action}){return <div className="page-heading"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{description}</p></div>{action}</div>}
-function Stat({label,value,icon,kind,helper}){return <div className={'stat-card '+kind}><div className="stat-top"><span>{label}</span><span className="stat-icon">{icon}</span></div><strong>{value}</strong><small>{helper}</small></div>}
-function Empty({text,action}){
-  const {tr}=usePreferences();
-  return <div className="empty"><span className="empty-symbol"><Wallet size={30}/></span><p>{text}</p>{action&&<button className="btn btn-dark btn-sm" onClick={action}>{tr("Create budget")} <Plus size={15}/></button>}</div>}
-function TransactionTable({rows,edit,remove,view,compact=false}){
-  const {tr,lang}=usePreferences();
-  return <div className="table-scroll"><table className="data-table"><thead><tr><th>{tr("Transaction")}</th><th>{tr("Category")}</th><th>{tr("Date")}</th><th>{tr("Amount")}</th><th aria-label={tr("Actions")}></th></tr></thead><tbody>{rows.map(t=><tr key={t.id}><td><div className="transaction-name"><span className={'transaction-icon '+t.kind}>{t.kind==='income'?<ArrowDownLeft size={18}/>:<ArrowUpRight size={18}/>}</span><button className="record-link" onClick={()=>view(t)}>{t.title}</button></div></td><td>{t.category||tr("Uncategorized")}</td><td>{new Date(t.date+'T12:00:00').toLocaleDateString(lang,{month:'short',day:'numeric',year:'numeric'})}</td><td className={t.kind==='income'?'amount-income':'amount-expense'}>{t.kind==='income'?'+':'−'}{fmt(t.amount_cents)}</td><td><div className="row-actions"><button aria-label={tr('Edit')+' '+t.title} onClick={()=>edit(t)}><Pencil size={15}/></button><button aria-label={tr('Delete')+' '+t.title} onClick={()=>remove(t.id)}><Trash2 size={15}/></button></div></td></tr>)}</tbody></table>{!rows.length&&<Empty text={tr("Nothing here yet. Add a transaction to get started.")}/>}</div>}
-function RecordDetail({detail,busy,close,edit}){
-  const {tr}=usePreferences();
-  const {type,item}=detail;useEffect(()=>{const key=e=>{if(e.key==='Escape')close()};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[]);const labels={transactions:tr("Transaction"),budgets:tr("Budget"),goals:tr("Savings goal"),categories:tr("Category")};const entries=item?type==='transactions'?[[tr("Type"),item.kind==='income'?tr('Income'):tr('Expense')],[tr("Category"),item.category||tr("Uncategorized")],[tr("Amount"),fmt(item.amount_cents)],[tr("Date"),item.date],[tr("Note"),item.note||tr("No note")]]:type==='budgets'?[[tr("Month"),item.month],[tr("Limit"),fmt(item.amount_cents)],[tr("Spent"),fmt(item.spent_cents)],[tr("Remaining"),fmt(item.amount_cents-item.spent_cents)]]:type==='goals'?[[tr("Target"),fmt(item.target_cents)],[tr("Saved"),fmt(item.saved_cents)],[tr("Remaining"),fmt(Math.max(0,item.target_cents-item.saved_cents))]]:[[tr("Type"),item.kind==='income'?tr('Income'):tr('Expense')]]:[];return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><section className="modal record-detail" role="dialog" aria-modal="true" aria-labelledby="detail-title"><div className="detail-head"><span>{labels[type]} {tr("details")}</span><button className="icon-btn" aria-label={tr("Close detail")} onClick={close}><X size={18}/></button></div>{busy?<p role="status">{tr("Loading record…")}</p>:item&&<><h2 id="detail-title">{item.title||item.name||item.category}</h2><dl>{entries.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><div className="modal-actions"><button className="btn btn-cancel" onClick={close}>{tr("Close")}</button><button className="btn btn-dark" onClick={edit}><Pencil size={16}/> {tr("Edit record")}</button></div></>}</section></div>}
-function RecordModal({modal,month,categories,close,saved,tell}){
-  const {tr}=usePreferences();
-  const {type,item}=modal;const isTx=type==='transactions',isBudget=type==='budgets',isCat=type==='categories',isGoal=type==='goals';const [goalSaved,setGoalSaved]=useState(String((item?.saved_cents||0)/100));const [title,setTitle]=useState(item?.title||item?.name||''),[kind,setKind]=useState(item?.kind||'expense'),[amount,setAmount]=useState((item?.amount_cents||item?.target_cents)?String((item.amount_cents||item.target_cents)/100):''),[category,setCategory]=useState(String(item?.category_id||'')),[date,setDate]=useState(item?.date||(today().startsWith(month)?today():month+'-01')),[budgetMonth,setBudgetMonth]=useState(item?.month||month),[note,setNote]=useState(item?.note||''),[busy,setBusy]=useState(false);const available=categories.filter(c=>c.kind===(isBudget?'expense':kind));async function save(e){e.preventDefault();setBusy(true);try{const body=isGoal?{name:title,target:Number(amount),saved:Number(goalSaved)}:isCat?{name:title,kind}:isBudget?{category_id:Number(category),amount:Number(amount),month:budgetMonth}:{title,kind,amount:Number(amount),category_id:category?Number(category):null,date,note};const result=await request('/'+type+(item?'/'+item.id:''),{method:item?'PUT':'POST',body});saved(result)}catch(e){tell(e)}finally{setBusy(false)}}return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><div className="modal" role="dialog" aria-modal="true"><div className="modal-head"><div><span className="eyebrow">{tr("YOUR MONEY SPACE")}</span><h2>{item?tr("Edit"):tr("Add")} {isTx?tr("Transaction"):isBudget?tr("Budget"):isGoal?tr("Savings goal"):tr("Category")}</h2></div><button className="modal-close" onClick={close}><X size={20}/></button></div><form onSubmit={save}>{!isBudget&&<label>{isCat?tr("Category name"):isGoal?tr("Goal name"):tr("What was it for?")}<input required maxLength={isCat?40:100} minLength={isCat?2:1} placeholder={isCat?tr("e.g. Subscriptions"):tr("e.g. Groceries")} value={title} onChange={e=>setTitle(e.target.value)}/></label>}{!isBudget&&!isGoal&&<label>{tr("Type")}<select value={kind} onChange={e=>{setKind(e.target.value);setCategory('')}}><option value="expense">{tr("Expense")}</option><option value="income">{tr("Income")}</option></select></label>}{!isCat&&<><label>{isGoal?tr("Target amount (USD)"):tr("Amount (USD)")}<input required type="number" min="0.01" max="100000000" step="0.01" placeholder="0.00" value={amount} onChange={e=>setAmount(e.target.value)}/></label>{isGoal?<label>{tr("Saved amount (USD)")}<input required type="number" min="0" max="100000000" step="0.01" value={goalSaved} onChange={e=>setGoalSaved(e.target.value)}/></label>:<><label>{tr("Category")}<select value={category} required={isBudget} onChange={e=>setCategory(e.target.value)}><option value="">{isBudget?tr("Choose a category"):tr("Uncategorized")}</option>{available.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>{isTx?<><label>{tr("Date")}<input required type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>{tr("Note (optional)")}<textarea rows={2} maxLength={500} value={note} onChange={e=>setNote(e.target.value)} placeholder={tr("A little detail...")}/></label></>:<label>{tr("Budget month")}<MonthPicker label={tr("Budget month")} value={budgetMonth} onChange={setBudgetMonth}/></label>}</>}</>}<div className="modal-actions"><button type="button" className="btn btn-cancel" onClick={close}>{tr("Cancel")}</button><button disabled={busy} className="btn btn-dark" type="submit">{busy?tr("Saving..."):tr("Save changes")} <Check size={17}/></button></div></form></div></div>}
 export default App;

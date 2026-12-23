@@ -136,7 +136,7 @@ Useful entry points include `/api/auth/register`, `/api/auth/login`, `/api/auth/
 
 1. **Gap 5: README** — this installation/operations/documentation guide.
 2. **Gap 6: admin records** — code and additional HTTP test are committed; local HTTP and category editing checks passed. Production verification remains open.
-3. **Gap 7: frontend architecture** — split the oversized `App.jsx` into pages/components/hooks/services.
+3. **Gap 7** — App handles navigation and session state. Pages, shared components, dashboard loading and formatting live in frontend/src/{pages,components,hooks,utils}. The API client stays in api.js.
 4. **Gap 8: backend architecture** — separate route/controller, authorization, validation, service and repository concerns.
 5. **Gap 9: code quality** — remove verified unused/duplicated code without regressions.
 6. **Gap 10: error recovery** — explicit loading/error/empty/retry behavior for financial requests.
