@@ -131,7 +131,7 @@ See [API.md](API.md). JSON envelope is consistently `{code,message,data}`, with 
 
 ## 4. UI design and page flow
 ```mermaid
-flowchart LR
+flowchart TD
  Home --> Register
  Home --> Login
  Register --> Overview
@@ -149,50 +149,64 @@ flowchart LR
  Overview --> Settings
  Overview -->|admin only| Admin
  Admin --> AccountEdit
+ Admin --> OwnerRecords --> EditRecord --> OwnerRecords
 ```
 
-### Five-plus screen wireframes
-```
-WELCOME                     LOGIN / REGISTER
-+----------------------+    +----------------------+
-| Moneta    links  CTA |    | Moneta    Back home  |
-| Large serif heading  |    |  Form                |
-| Description    image |    |  Name (register)     |
-| Get started   How to |    |  Email / password    |
-| Features / FAQ       |    |  Submit / switch     |
-+----------------------+    +----------------------+
+### Screen designs from the working build
 
-TRANSACTION LIST             RECORD DETAIL
-+----------------------+    +----------------------+
-| Nav  Month   + New   |    | Transaction details X|
-| Search | Type | Sort |    | Title                |
-| Name | Date | Amount |    | Type / amount / date |
-| ...    Edit Delete   |    | Category / note      |
-| Prev  Page  Next     |    | Close           Edit |
-+----------------------+    +----------------------+
+These Chromium captures show the local React production build at 1280 × 720 with disposable SQLite fixtures. The amounts illustrate one test account. No production records were used.
 
-CREATE / EDIT FORM           CONFIRMATION / SUCCESS
-+----------------------+    +----------------------+
-| New transaction   X  |    | Saved successfully   |
-| Title / type         |    | Updated list         |
-| Amount / category    |    | Fresh totals         |
-| Date / note          |    | Continue / new record|
-| Cancel       Save    |    | Error if save fails  |
-+----------------------+    +----------------------+
+#### Sign in
 
-DASHBOARD                    ADMIN PANEL
-+----------------------+    +----------------------+
-| Navigation | Month   |    | Users / Active / Tx |
-| Balance | In | Out   |    | Name | Email | Role |
-| Cash flow | Pie      |    | Status  Edit Block  |
-| Recent | Budgets     |    | Restore account      |
-+----------------------+    +----------------------+
-```
-Additional implemented screens: monthly budgets, saving goals, categories, reports, settings, and account edit. Consistent components, loading and empty states; forms validate client-side and server-side. Account and record details are access-controlled. Destructive record removal requires confirmation.
+Enter account credentials or open registration. Successful sign-in opens the overview.
+
+![Sign in screen](screens/login.jpg)
+
+#### Overview
+
+Review the selected month and open a transaction or budget from the sidebar.
+
+![Overview screen](screens/overview.jpg)
+
+#### Transactions
+
+Filter the ledger, inspect a row, or open the creation and edit form.
+
+![Transactions screen](screens/transactions.jpg)
+
+#### Budgets
+
+Compare actual category spending with the monthly limit.
+
+![Budgets screen](screens/budgets.jpg)
+
+#### Savings goals
+
+Track manually recorded savings against the target.
+
+![Savings goals screen](screens/goals.jpg)
+
+#### Reports
+
+Compare monthly income and expenses and export the ledger.
+
+![Reports screen](screens/reports.jpg)
+
+#### Settings
+
+Edit the profile and choose language or appearance.
+
+![Settings screen](screens/settings.jpg)
+
+#### Administrator
+
+Search accounts and select Financial records for the owner-specific editor.
+
+![Administrator screen](screens/admin.jpg)
 
 ## 5. Design acceptance
 - 3-tier architecture and ER diagram documented.
 - 9 total SQL tables, 8 related; primary keys, foreign keys, uniqueness and query indexes.
 - REST contract with more than 12 endpoints, consistent responses and method/status mapping.
-- 8 wireframes plus navigation flow.
+- 8 rendered screen designs plus navigation flow.
 - Source and design reports committed to GitHub. Partner participation and timeline must be evidenced by genuine commits, not manufactured.
