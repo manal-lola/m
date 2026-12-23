@@ -1,0 +1,70 @@
+# Moneta test report
+
+## Plan and scope
+
+Run the original suites before refactoring and repeat them after changes. Use real HTTP against Express on loopback with a fresh in-memory SQLite database and fictional accounts. Run validation separately from client request/session checks, which use simulated network responses. Keep production data out of fixtures. Release criteria are no failed or skipped checks, a successful Vite build, and explicit review of changed permissions and error states.
+
+Baseline code **bb23265**, Node **22.24.0**, Linux, 23 December 2026. Run from the repository root after installing dependencies.
+
+```sh
+node --test --test-reporter=spec backend/tests/*.test.js frontend/tests/*.test.js
+```
+
+[Original console output](evidence/baseline.txt) records **34 passed, 0 failed, 0 skipped**. These comprise 21 HTTP cases, 7 validation unit tests and 6 client request/session tests. The environment emitted a proxy-agent warning. The HTTP fixture shares state in file order. Run the full file to reproduce it.
+
+## Functional results
+
+Rows follow [integration.test.js](../backend/tests/integration.test.js) in execution order. Actual values below are assertions confirmed by that run. The cases test HTTP behavior, not visual appearance.
+
+| Case | Exercise | Expected | Actual | Result |
+|---|---|---|---|---|
+| F01 | Read health | Reachable service | 200 | Pass |
+| F02 | Register invalid, valid, duplicate | Reject invalid and duplicate, create member | 400, 201 with user role, 409 | Pass |
+| F03 | Wrong then correct password | Refuse then authenticate | 401 then 200 | Pass |
+| F04 | Profile read and rename | Require login and persist name | Anonymous 401, read back Alex Updated | Pass |
+| F05 | List starter categories and create expense category | At least ten and successful creation | At least ten, 201 | Pass |
+| F06 | Rename category | Updated name in list | 200 and Travel present | Pass |
+| F07 | Record $4.50 coffee on 20 November | Preserve date and cents | 201, 450, 2026-11-20 | Pass |
+| F08 | Impossible date, negative amount, sub-cent amount | Refuse each | Three 400 responses | Pass |
+| F09 | Search by month, kind and title | One November match, none in December, reject month 13 | 1, 0, 400 | Pass |
+| F10 | Move purchase to December and set $5 | Move between lists | November 0, December 1 | Pass |
+| F11 | Create $100 limit then raise to $120 | Show $5 spent and new limit | 500 spent, 12000 limit in cents | Pass |
+| F12 | Query December summary and history | Expense $5, balance −$5, six months | 500, −500, six rows with last expense 500 | Pass |
+| F13 | Add and update Holiday goal | Persist $200 saved | 20000 cents and one goal | Pass |
+| F14 | Second member accesses records and admin | Hide records, deny admin | Empty list, both deletes 404, both admin reads 403 | Pass |
+| F15 | Admin edits, blocks and restores a member | Revoke existing session, reject blocked login | Three users, revoked request 401, blocked login 401, restore 200 | Pass |
+| F16 | Google client absent | Disable sign-in | Empty client ID and 503 | Pass |
+| F17 | Delete four fixture records | Empty responses, no transactions, goals or budgets | Four 204 responses and three empty lists | Pass |
+| F18 | Change name with extra role and email fields | Persist trimmed name only | Settings Verified, role and email unchanged | Pass |
+| F19 | Change password then log out | Old and logged-out sessions invalid | Both 401, new password login 200 | Pass |
+| F20 | Admin performs personal CRUD on four types | Creation, detail, update, delete, absent read | Each returned 201, 200, 200, 204, 404 | Pass |
+| F21 | Read foreign category via personal route and paginate | Hide foreign row, reject page zero, filter correctly | 404, two page items, 400, one filtered match | Pass |
+
+## Unit output and interpretation
+
+[Raw output with timings](evidence/baseline.txt) includes the following validation tests. These lines omit elapsed time only.
+
+```text
+✔ money rounds a decimal to cents
+✔ money accepts two decimal places
+✔ money rejects sub-cent, zero and negative values
+✔ date accepts leap day only in leap years
+✔ date rejects impossible days
+✔ month validates calendar range
+✔ password enforces bcrypt byte limit
+```
+
+The rounding helper and input acceptance are distinct. The helper converts to cents, while the input validator rejects 0.001 before conversion. The six frontend checks cover token forwarding, stale responses, expiry, public login failures, network errors and JSON decoding.
+
+## Defect register
+
+Severity reflects impact on the demo and user, independent of suite status. These were identified by inspecting the baseline UI and route definitions. A green baseline does not test these missing paths.
+
+| ID | Severity | Evidence and reproduction | Status at baseline |
+|---|---|---|---|
+| B01 | High | FR-15. Admin accounts screen has no record editor. Personal URLs correctly reject a foreign ID in F21. | Open |
+| B02 | High | FR-16. A rejected dashboard refresh clears busy state without a dedicated recovery view. Empty defaults may appear as real data. | Open |
+| B03 | Medium | FR-14. Compare the five fields in admin stats with the three visible cards. Budgets and goals are omitted. | Open |
+| C01 | Configuration | FR-04. F16 deliberately unsets the Google client. | Live provider login unverified |
+
+No pass is claimed here for real Google consent, production user data, load tolerance or exhaustive browser compatibility. F20 exercises an administrator's **own** records only.

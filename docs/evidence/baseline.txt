@@ -1,0 +1,50 @@
+(node:10) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ health (38.494131ms)
+✔ registration and validation (432.396786ms)
+✔ correct and incorrect password login (805.337098ms)
+✔ protected endpoints and profile (25.194621ms)
+✔ seed and create custom category (13.806684ms)
+✔ edit category and list (10.836566ms)
+✔ create transaction with explicit date (6.333077ms)
+✔ date and amount validation (13.552891ms)
+✔ filter by month, kind and search (12.940047ms)
+✔ edit transaction into another month (19.190371ms)
+✔ create and update monthly budget (18.008389ms)
+✔ summary and history reflect real records (7.629462ms)
+✔ create, edit and list savings goal (19.255918ms)
+✔ other account isolation and admin denial (354.23923ms)
+✔ admin account management and statistics (374.271729ms)
+✔ Google sign-in refuses unconfigured requests (5.469475ms)
+✔ delete records and verify removal (24.217705ms)
+✔ profile rejects invalid names, persists valid changes and protects other users (843.886392ms)
+✔ password change and logout revoke sessions (1680.904354ms)
+✔ administrator can complete full personal CRUD and detail flow for every business module (104.302632ms)
+✔ record detail and list pagination protect ownership and validate page size (520.951792ms)
+(node:18) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ money rounds a decimal to cents (1.169073ms)
+✔ money accepts two decimal places (0.264478ms)
+✔ money rejects sub-cent, zero and negative values (0.319662ms)
+✔ date accepts leap day only in leap years (0.994319ms)
+✔ date rejects impossible days (0.180001ms)
+✔ month validates calendar range (0.260633ms)
+✔ password enforces bcrypt byte limit (0.254784ms)
+(node:19) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ profile update sends the current session token (6.30815ms)
+✔ late unauthorized response cannot destroy a newer login (1.285057ms)
+✔ expired session clears credentials and dispatches one sign-out (1.181862ms)
+✔ public login errors cannot invalidate an existing session (0.883101ms)
+✔ network error preserves the existing session (0.407795ms)
+✔ unified response envelope is unwrapped and errors preserve messages (2.114497ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6811.995959
