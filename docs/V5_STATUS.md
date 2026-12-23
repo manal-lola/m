@@ -1,3 +1,0 @@
-# MONETA V5 verification notes
-
-V5 corrects account navigation and date/month selection, preserves the selected period when saving transactions or budgets, protects against stale requests, adds administrator user editing and aggregate statistics, adds password changes with other-session revocation, and integrates a generated hero image in the actual source. Google Identity Services is implemented with one-time nonces and server-side ID-token verification; a Google Cloud web OAuth client ID and authorized origin are required before enabling it. No passwords or OAuth credentials are committed. Google-linked identities cannot claim an existing password account automatically.
