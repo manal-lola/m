@@ -7,7 +7,7 @@ export function createRecordService(db){
  function fields(type,owner,d){
   if(type==='transactions'){checkCategory(owner,d.category_id,d.kind);return {category_id:d.category_id??null,title:d.title,amount_cents:money(d.amount),kind:d.kind,date:d.date,note:d.note}}
   if(type==='budgets'){checkCategory(owner,d.category_id,'expense');return {category_id:d.category_id,amount_cents:money(d.amount),month:d.month}}
-  if(type==='goals')return {name:d.name,target_cents:money(d.target),saved_cents:money(d.saved)};
+  if(type==='goals')return {name:d.name,target_date:d.target_date,target_cents:money(d.target),saved_cents:money(d.saved)};
   return {name:d.name,kind:d.kind};
  }
  function detail(type,owner,id){

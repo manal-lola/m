@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS savings_goals (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   name TEXT NOT NULL, target_cents INTEGER NOT NULL CHECK(target_cents > 0),
+  target_date TEXT,
   saved_cents INTEGER NOT NULL DEFAULT 0 CHECK(saved_cents >= 0),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

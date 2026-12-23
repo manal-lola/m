@@ -151,3 +151,14 @@ test('transaction direction remains stable when a category is removed',async()=>
  assert.equal(summary.data.expense_cents,935);
  assert.equal(summary.data.income_cents,0);
 });
+
+test('goal deadlines validate, survive legacy edits and can be cleared',async()=>{
+ const goal={name:'Study',saved:1,target:50};
+ const create=date=>call('/goals','POST',{...goal,target_date:date},admin);
+ assert.equal((await create('2027-02-29')).status,400);
+ const {data}=await create('2028-02-29');
+ const path='/goals/'+data.id;
+ assert.equal(data.target_date,'2028-02-29');
+ assert.equal((await call(path,'PUT',goal,admin)).data.target_date,'2028-02-29');
+ assert.equal((await call(path,'PUT',{...goal,target_date:null},admin)).data.target_date,null);
+});

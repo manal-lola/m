@@ -89,7 +89,7 @@ The [SQLite schema](../database/schema.sql) defines physical keys. INTEGER is a 
 | categories | id, user_id owner, name TEXT (2–40), kind TEXT | Unique per owner, name and kind. Income or expense. |
 | transactions | id, user_id owner, category_id INTEGER nullable FK, title TEXT (1–100), amount_cents, kind TEXT, date TEXT (YYYY-MM-DD), note TEXT (0–500), created_at | Positive amount. Category deletion sets FK to null. Note defaults to empty text. |
 | budgets | id, user_id owner, category_id INTEGER FK, amount_cents, month TEXT (YYYY-MM) | Positive limit. Category deletion cascades. Unique owner/category/month. |
-| savings_goals | id, user_id owner, name TEXT (1–100), target_cents, saved_cents, created_at | Positive target. Nonnegative saved amount defaults to zero. Exposed as goals. |
+| savings_goals | id, user_id owner, name TEXT (1–100), target_cents, saved_cents, target_date TEXT nullable, created_at | Positive target. Nonnegative saved amount defaults to zero. Exposed as goals. |
 | sessions_audit | id, user_id actor, action TEXT, created_at | Event label for an account action. Actor FK cascades on account deletion. |
 | auth_sessions | id TEXT primary key (JWT identifier), user_id owner, expires_at INTEGER | Unix seconds. Revocation removes the row. |
 | google_identities | google_sub TEXT primary key, user_id owner | Unique user_id links one provider subject to one account. |

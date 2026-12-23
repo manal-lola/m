@@ -320,7 +320,9 @@
     "All accounts · All months": "جميع الحسابات · جميع الأشهر",
     "Budget limits": "حدود الميزانيات",
     "Goal targets": "المبالغ المستهدفة",
-    "Search by name or email": "البحث بالاسم أو البريد الإلكتروني"
+    "Search by name or email": "البحث بالاسم أو البريد الإلكتروني",
+    "Target date": "التاريخ المستهدف",
+    "Completed": "مكتمل"
   },
   "zh": {
     "Moneta — Money, made meaningful.": "Moneta — 轻松管理财务",
@@ -643,6 +645,8 @@
     "All accounts · All months": "所有账户 · 所有月份",
     "Budget limits": "预算限额",
     "Goal targets": "目标总额",
-    "Search by name or email": "搜索姓名或电子邮件"
+    "Search by name or email": "搜索姓名或电子邮件",
+    "Target date": "目标日期",
+    "Completed": "已完成"
   }
 }

@@ -127,6 +127,7 @@ export function RecordDetail({ detail, busy, close, edit }) {
         : type === "goals"
           ? [
               [tr("Target"), fmt(item.target_cents)],
+              [tr("Target date"), item.target_date || "—"],
               [tr("Saved"), fmt(item.saved_cents)],
               [
                 tr("Remaining"),
@@ -203,6 +204,7 @@ export function RecordModal({ modal, month, categories, close, saved, tell }) {
     isBudget = type === "budgets",
     isCat = type === "categories",
     isGoal = type === "goals";
+  const [deadline, setDeadline] = useState(item?.target_date || "");
   const [goalSaved, setGoalSaved] = useState(
     String((item?.saved_cents || 0) / 100),
   );
@@ -228,7 +230,12 @@ export function RecordModal({ modal, month, categories, close, saved, tell }) {
     setBusy(true);
     try {
       const body = isGoal
-        ? { name: title, target: Number(amount), saved: Number(goalSaved) }
+        ? {
+            name: title,
+            target: Number(amount),
+            saved: Number(goalSaved),
+            target_date: deadline || null,
+          }
         : isCat
           ? { name: title, kind }
           : isBudget
@@ -333,18 +340,28 @@ export function RecordModal({ modal, month, categories, close, saved, tell }) {
                 />
               </label>
               {isGoal ? (
-                <label>
-                  {tr("Saved amount (USD)")}
-                  <input
-                    required
-                    type="number"
-                    min="0"
-                    max="100000000"
-                    step="0.01"
-                    value={goalSaved}
-                    onChange={(e) => setGoalSaved(e.target.value)}
-                  />
-                </label>
+                <>
+                  <label>
+                    {tr("Target date")}
+                    <input
+                      type="date"
+                      value={deadline}
+                      onChange={(e) => setDeadline(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    {tr("Saved amount (USD)")}
+                    <input
+                      required
+                      type="number"
+                      min="0"
+                      max="100000000"
+                      step="0.01"
+                      value={goalSaved}
+                      onChange={(e) => setGoalSaved(e.target.value)}
+                    />
+                  </label>
+                </>
               ) : (
                 <>
                   <label>

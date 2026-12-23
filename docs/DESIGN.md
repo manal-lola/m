@@ -77,6 +77,7 @@ erDiagram
     int user_id FK
     text name
     int target_cents
+    string target_date "optional ISO day"
     int saved_cents
     text created_at
   }
@@ -110,7 +111,7 @@ The authoritative DDL is [database/schema.sql](../database/schema.sql). Eight ta
 | categories | integer PK; non-null user FK; unique (user_id,name,kind); kind income/expense |
 | transactions | integer PK; user FK; optional category FK; positive integer cents; date ISO YYYY-MM-DD; indexes user/date and category |
 | budgets | integer PK; user and category FK; positive cents; month YYYY-MM; unique user/category/month; indexes user/month and category |
-| savings_goals | integer PK; user FK indexed; target positive; saved nonnegative; timestamps |
+| savings_goals | integer PK; user FK indexed; target positive, optional target_date, saved nonnegative; timestamps |
 | sessions_audit | integer PK; user FK indexed; action and timestamp |
 | auth_sessions | UUID text PK; user FK indexed; expiry Unix seconds |
 | google_identities | Google subject text PK; unique user FK |

@@ -48,6 +48,7 @@ const budgetSchema = z.object({
 });
 const goalSchema = z.object({
   name: z.string().trim().min(1).max(100),
+  target_date: z.string().refine(validDate,"Invalid target date").nullable().optional(),
   target: z.number().refine(validMoney, "Invalid target"),
   saved: z
     .number()

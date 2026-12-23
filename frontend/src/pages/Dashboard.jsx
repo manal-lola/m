@@ -925,8 +925,19 @@ export function Dashboard({ user, setUser, logout, tell }) {
                         />
                       </div>
                       <small>
-                        {Math.round((g.saved_cents / g.target_cents) * 100)}
-                        {tr("% complete")}
+                        {g.saved_cents >= g.target_cents
+                          ? tr("Completed")
+                          : Math.floor((g.saved_cents / g.target_cents) * 100) +
+                            tr("% complete")}
+                        {g.target_date && (
+                          <>
+                            {" "}
+                            · {tr("Target date")}{" "}
+                            <time dateTime={g.target_date}>
+                              {g.target_date}
+                            </time>
+                          </>
+                        )}
                       </small>
                     </section>
                   ))

@@ -8,7 +8,7 @@ MONETA is a full-stack application for manually recording income and expenses, c
 **Source:** https://github.com/manal-lola/m  
 **Development branch:** `moneta-delivery` (academic documentation and further delivery work); **default branch:** `main`.
 
-> **Local verification** — 31 backend and 6 frontend tests passed on Node 22. The production build passed with a bundle-size warning. See [the test report](docs/TEST_REPORT.md) for browser checks and the historical 34-test baseline.
+> **Local verification** — 33 backend and 6 frontend tests passed on Node 22. The production build passed with a bundle-size warning. See [the test report](docs/TEST_REPORT.md) for browser checks and the historical 34-test baseline.
 
 ## Features and current scope
 
@@ -18,7 +18,7 @@ MONETA is a full-stack application for manually recording income and expenses, c
 - **Administrator:** user listing and account management (name, email, role, active/blocked state), plus aggregate counts from the REST API. **Cross-user financial-record list/detail/edit APIs and a basic administrator editor have been added on the development branch, with local HTTP and Chromium evidence in docs/TEST_REPORT.md** (FR-15 / Gap 6).
 - **Appearance:** English, Arabic with RTL, and Simplified Chinese; persisted browser-side theme and language; illustrated light/dark landing experience.
 
-**Limits** — Google login requires a configured client ID. Real OAuth consent, production deployment of this branch and production data persistence are CAN’T VERIFY. Savings goals track targets and contributions without deadlines.
+**Limits** — Google login requires a configured client ID. Real OAuth consent, production deployment of this branch and production data persistence are CAN’T VERIFY. Savings goals support optional target dates. Older databases receive a nullable target_date column on first startup.
 
 ## Technology and structure
 

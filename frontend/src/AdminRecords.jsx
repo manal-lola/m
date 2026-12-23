@@ -25,6 +25,7 @@ function fields(type, row) {
     return {
       name: row.name,
       target: money(row.target_cents),
+      target_date: row.target_date || "",
       saved: money(row.saved_cents),
     };
   return { name: row.name, kind: row.kind };
@@ -101,6 +102,7 @@ export default function AdminRecords({
         body.category_id = Number(body.category_id);
       }
       if (type === "goals") {
+        body.target_date = body.target_date || null;
         body.target = Number(body.target);
         body.saved = Number(body.saved);
       }
@@ -334,6 +336,14 @@ export default function AdminRecords({
           )}
           {type === "goals" && (
             <>
+              <label>
+                {tr("Target date")}
+                <input
+                  type="date"
+                  value={form.target_date}
+                  onChange={(e) => set("target_date", e.target.value)}
+                />
+              </label>
               <label>
                 {tr("Target amount")}
                 <input

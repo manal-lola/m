@@ -35,8 +35,8 @@ Send `Authorization: Bearer <JWT>` for all protected endpoints; no password or h
 | DELETE | /budgets/:id | user/admin | id | 204 |
 | GET | /goals | user/admin | search?,page?,pageSize? | goal array or page |
 | GET | /goals/:id | user/admin | id | goal |
-| POST | /goals | user/admin | name,target,saved | goal; 201 |
-| PUT | /goals/:id | user/admin | name,target,saved | goal |
+| POST | /goals | user/admin | name,target,saved,target_date? | goal; 201 |
+| PUT | /goals/:id | user/admin | name,target,saved,target_date? | goal |
 | DELETE | /goals/:id | user/admin | id | 204 |
 | GET | /summary | user/admin | month? | balance_cents,income_cents,expense_cents,by_category,month |
 | GET | /history | user/admin | month | six monthly income/expense totals |
@@ -72,3 +72,5 @@ page >= 1 and pageSize 1–100. Without page parameters, lists return arrays for
 ```
 IDs and timestamps are illustrative. Categories must belong to the signed-in account and match the transaction type. Budgets must reference an expense category. Positive amounts with <=2 decimal places are accepted. Category type cannot change if linked records exist. Google identity is only enabled with an authorized Google OAuth client; no bypass or dummy success.
 Financial totals span all months, including blocked accounts for system totals. Counts are transactions, budgets and goals. USD cents fields are income_cents, expense_cents, budget_cents (sum of limits), target_cents and saved_cents. Missing records contribute zero. Savings and budgets do not change ledger income or expenses.
+
+Goal target_date accepts an ISO calendar day (YYYY-MM-DD). Omit it on update to retain the old value, or send null to clear. The same rule applies to administrator edits.
