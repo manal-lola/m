@@ -1,30 +1,33 @@
-# D-5 Development acceptance — Moneta V7
-Based on Software Project Training Phase 2 (Design) and Phase 3 (Development).
+# MONETA · Phase 2 and Phase 3 traceability
 
-| Checkpoint | Implementation evidence |
-|---|---|
-| Architecture and layers | React presentation; Express controller; record service; Drizzle repository; SQL database. See DESIGN.md. |
-| 5+ linked tables | 8 related tables plus OAuth replay nonce table; DDL in database/schema.sql. |
-| ERD, normalization, physical design | DESIGN.md covers relationships, keys, types, constraints, indexes, and the controlled owner redundancy. |
-| 12+ protected REST endpoints | 29 protected, 34 total, with contract in API.md. |
-| Three CRUD business modules | Four: transactions, budgets, categories, savings goals; list/detail/create/update/delete. |
-| JWT & bcrypt | Signed token, unique revocable session, password hashing; role/active checks. |
-| RBAC | User and Administrator; only admin may view/edit/block/restore user accounts, and statistics. |
-| Search/filter/pagination | Transactions search by title/category/note and type/month; all module lists support optional pagination. Transaction list has page controls. |
-| Five-plus frontend pages | Welcome, login, registration, overview, transactions, budgets, goals, categories, reports, settings, admin; record detail and create/edit forms. |
-| Router and guards | Hash routes with browser history; protected workspace requires verified session; admin navigation restricted by role. |
-| Real API integration | Fetch client adds JWT, unwraps shared response, reports errors and handles expired sessions. |
-| Forms and feedback | Client and Zod server validation, form busy states, empty lists, confirm deletion, success feedback. |
-| Full two-role lifecycle | Automated integration tests against isolated in-memory database; regular and administrator CRUD, permissions and account management. |
-| Git workflow | Meaningful code/design commits. Team-member contribution and review must be completed by real students; do not invent history. |
+This review uses the course criteria supplied by the project owner on 24 December 2026. Evidence refers to the moneta-delivery branch through a933aea and isolated local tests. A pass applies to the stated check. CAN'T VERIFY identifies evidence outside this review.
 
-## Verification commands
-- `npm test --prefix backend` — backend unit and HTTP integration tests.
-- `node --test frontend/tests/*.test.js` — 6 frontend request/session tests.
-- `npm run build --prefix frontend` — production compilation.
-Local V7 verification: 28 backend unit/HTTP tests passed, all 6 frontend session/API tests passed, and the Vite production build succeeded. The Dockerfile runs all three before the release can start. This is not a claim of comprehensive end-to-end browser verification: the HTTP suite verifies role/business workflows against the real backend, while browser/manual tests are separately required.
+## Phase 2 · Design
 
-## Deployment limits and decisions
-- Existing production SQLite database retained instead of replacing it with PostgreSQL/MySQL. It has foreign keys and a Drizzle ORM mapping, but this differs from the example stack in the course slides.
-- Email/password authentication is implemented. Google sign-in is intentionally unavailable until the operator supplies and authorizes a Google OAuth client ID.
-- Configuration secrets remain in Railway environment variables. Live user data is not used as test data.
+| Requirement | Evidence | Result |
+|---|---|---|
+| Separate frontend, backend and persistence tiers with REST/JSON | [Architecture](DESIGN.md), frontend/src/api.js, backend/src/app.js and database/schema.sql. Chromium UI14 used Express and SQLite. | Pass |
+| Five or more tables, keys, indexes, ER diagram and physical schema | [Schema](../database/schema.sql) has nine tables and explicit relationship indexes. [ER diagram](DESIGN.md) and [data dictionary](SRS.md) describe ownership and sessions. DB01 verifies reopening an older database. | Pass |
+| Third normal form | [Gap 12 decision](DESIGN.md) and F24 explain the dependency between optional category and direction. Owner identifiers are also retained for scoping. | Documented exception. Strict 3NF is CAN'T VERIFY. |
+| API table covering 12 or more endpoints | [Method, path, parameters and response](API.md) covers 47 method/path combinations when the two generic administrator rows are expanded. Five public and 42 protected. | Pass |
+| At least five screens and their flow | [Eight screen designs and navigation](DESIGN.md), UI14, commit 62bdeca | Pass |
+| Design work on GitHub | See commits 1d00457, 519120d, 77ddaf0 and 62bdeca on moneta-delivery. | Pass |
+
+## Phase 3 · Development
+
+| Requirement | Source and verification | Result |
+|---|---|---|
+| JWT, bcrypt and protected routes | backend/src/routes/auth.js and middleware/http.js in the same source directory. Integration tests cover login, protected profile, session revocation and administrator permissions. | Pass locally |
+| Controller, service, data access and ORM | backend/src/routes/finance.js dispatches record mutations to services/records.js, which uses repositories/records.js and Drizzle models. Lists, reporting and some account handlers still use prepared SQL directly. | Pass for core CRUD. Uniform separation across every route is CAN'T VERIFY. |
+| CRUD on at least three modules with validation, pagination and search/filter | Categories, transactions, budgets and goals use schemas.js and services/records.js. Integration cases exercise dates, input errors, owner scope, query filters, pagination and details. | Pass locally |
+| Shared JSON format, error handling and statuses | app.js wraps JSON, middleware/http.js maps errors. The API table identifies bodyless 204 deletes. Session and HTTP tests check envelopes and errors. | Pass for tested cases |
+| Five or more API pages and guarded navigation | frontend/src/App.jsx, utils/routes.js, pages/Dashboard.jsx, hooks/useDashboard.js. UI14 visited overview, transactions, budgets, goals, reports, settings and admin. F22 verifies server permissions. | Pass locally |
+| Fetch, central URL, CORS or proxy and 401 redirect | frontend/src/api.js, frontend/vite.config.js and backend/src/app.js. UI17 verified the login URL and form. Six request tests cover session handling. | Pass locally |
+| Form validation and loading, failure, retry and empty views | components/Records.jsx and pages/Settings.jsx under frontend/src. UI10 aborted a request, UI11 exercised empty search and UI17 verified profile changes. | Pass for tested flows |
+| Registration, login and both roles performing personal CRUD | backend/tests/integration.test.js covers registration, login and CRUD. Administrators are seeded or promoted. Public registration creates ordinary users. UI06 and UI18 cover edits in Chromium. | Pass at API level. Every action in both roles in a browser is CAN'T VERIFY. |
+| Feature branches and at least 20 meaningful commits | Verified main and moneta-delivery, 47 commits through a933aea. Distinct changes include schema, validation, middleware, ORM, CRUD, session handling, navigation, dashboard, settings, reports, testing and design. Review git log --oneline moneta-delivery. | Commit threshold met. Separate per-feature branch history is CAN'T VERIFY. |
+| All members contribute | Git author labels and AI-assisted changes cannot prove which student performed each task. | CAN'T VERIFY |
+
+## Reproduction and release status
+
+Use the [installation guide](../README.md), then run the combined Node suite and Vite build. See the [test report](TEST_REPORT.md) and [captured test output](evidence/development.tap). The local build passed with a JavaScript chunk over 500 kB. The public Railway landing page and health endpoint responded, but the observed script differed from the local bundle. The deployed revision, persistence after production restart and real Google consent are CAN'T VERIFY from those public checks.

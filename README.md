@@ -124,7 +124,7 @@ Useful entry points include `/api/auth/register`, `/api/auth/login`, `/api/auth/
 - [UML use-case scenarios and diagram](docs/USE_CASES.md) — diagram in `docs/figures/use-cases.svg`.
 - [Design report, architecture, ER diagram, and screen designs](docs/DESIGN.md).
 - [REST API documentation](docs/API.md).
-- [Development acceptance checkpoints](docs/DEVELOPMENT.md).
+- [Phase 2 and Phase 3 requirements traceability matrix](docs/DEVELOPMENT.md).
 - [Test plan, results, limitations, and defect register](docs/TEST_REPORT.md).
 - [Recorded historical baseline output](docs/evidence/baseline.txt).
 - [Original physical SQLite schema](database/schema.sql).
