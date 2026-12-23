@@ -61,3 +61,49 @@ test('record detail and list pagination protect ownership and validate page size
  const filtered=await call('/categories?search=private&page=1&pageSize=10','GET',undefined,other);
  assert.equal(filtered.data.total,1);
 });
+
+test('admin can inspect and edit selected owner records without crossing tenant boundary',async()=>{
+ const login=await call('/auth/login','POST',{email:'updated@example.test',password},null);
+ assert.equal(login.status,200);
+ const ownerToken=login.data.token;
+ const ownerId=otherId;
+ const base='/admin/users/'+ownerId;
+ const category=(await call('/categories','POST',{name:'Scoped expense',kind:'expense'},ownerToken)).data;
+ const tx=(await call('/transactions','POST',{title:'Owner coffee',amount:11,kind:'expense',category_id:category.id,date:'2026-12-14',note:'original'},ownerToken)).data;
+ const budget=(await call('/budgets','POST',{category_id:category.id,amount:120,month:'2026-12'},ownerToken)).data;
+ const goal=(await call('/goals','POST',{name:'Owner goal',target:400,saved:40},ownerToken)).data;
+ const cases=[
+  ['categories',category,{name:'Scoped travel',kind:'expense'}],
+  ['transactions',tx,{title:'Corrected coffee',amount:12,kind:'expense',category_id:category.id,date:'2026-12-14',note:'admin correction'}],
+  ['budgets',budget,{category_id:category.id,amount:150,month:'2026-12'}],
+  ['goals',goal,{name:'Corrected goal',target:400,saved:60}],
+ ];
+ for(const [type,item,change] of cases){
+  const path=base+'/'+type;
+  assert.equal((await call(path,'GET',undefined,ownerToken)).status,403);
+  assert.equal((await call(path+'/'+item.id,'GET',undefined,ownerToken)).status,403);
+  assert.equal((await call(path+'/'+item.id,'PUT',change,ownerToken)).status,403);
+  assert.equal((await call(path,'GET',undefined,null)).status,401);
+  const listed=await call(path+'?page=1&pageSize=100','GET',undefined,admin);
+  assert.equal(listed.status,200);
+  assert.ok(listed.data.items.some(row=>row.id===item.id));
+  assert.equal((await call(path+'/'+item.id,'GET',undefined,admin)).data.user_id,ownerId);
+  const changed=await call(path+'/'+item.id,'PUT',change,admin);
+  assert.equal(changed.status,200);
+  assert.equal(changed.data.user_id,ownerId);
+  assert.equal((await call('/'+type+'/'+item.id,'GET',undefined,ownerToken)).status,200);
+  assert.equal((await call('/'+type+'/'+item.id,'GET',undefined,admin)).status,404);
+  assert.equal((await call('/admin/users/'+userId+'/'+type+'/'+item.id,'GET',undefined,admin)).status,404);
+  assert.equal((await call('/admin/users/'+userId+'/'+type+'/'+item.id,'PUT',change,admin)).status,404);
+  assert.equal((await call(path,'POST',change,admin)).status,404);
+  assert.equal((await call(path+'/'+item.id,'DELETE',undefined,admin)).status,404);
+ }
+ assert.equal((await call(base+'/budgets/'+budget.id,'GET',undefined,admin)).data.spent_cents,1200);
+ assert.equal((await call(base+'/transactions?month=2026-13','GET',undefined,admin)).status,400);
+ assert.equal((await call(base+'/goals?page=0','GET',undefined,admin)).status,400);
+ assert.equal((await call('/admin/users/999999/goals','GET',undefined,admin)).status,404);
+ assert.equal((await call('/admin/users/999999/goals/1','GET',undefined,admin)).status,404);
+ assert.equal((await call('/admin/users/999999/goals/1','PUT',{name:'x',target:1,saved:0},admin)).status,404);
+ const count=db.prepare("SELECT COUNT(*) AS n FROM sessions_audit WHERE action LIKE 'admin_record_update:%'").get().n;
+ assert.equal(count,4);
+});
