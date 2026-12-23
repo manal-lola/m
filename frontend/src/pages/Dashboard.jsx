@@ -74,7 +74,6 @@ export function Dashboard({ user, setUser, logout, tell }) {
     ),
     [sort, setSort] = useState("newest"),
     [alerts, setAlerts] = useState(false),
-    [profileName, setProfileName] = useState(user.name),
     [adminEdit, setAdminEdit] = useState(null),
     [adminOwner, setAdminOwner] = useState(null),
     [listPage, setListPage] = useState(1),
@@ -1175,7 +1174,6 @@ export function Dashboard({ user, setUser, logout, tell }) {
                 });
                 if (d.id === user.id) {
                   setUser({ ...user, name: d.name, email: d.email });
-                  setProfileName(d.name);
                 }
                 setAdminEdit(null);
                 refresh();

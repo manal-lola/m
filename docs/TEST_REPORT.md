@@ -81,3 +81,4 @@ On b97e091 with Node 22.24, npm test passed 29 backend tests and node --test fro
 | UI06 | Local production build, disposable SQLite admin with seeded categories. Log in, open Admin panel, Financial records, Categories, rename a category, save and reload, reopen the list. | New name remains visible. | Pass in Chromium on the admin's own account. Cross-user scope is tested via HTTP. |
 Gap 7 regression check: all six frontend session tests, the Vite build and UI06 passed after splitting App.jsx.
 Gap 8 regression check: all 29 backend cases passed after moving routes and middleware. No schema migration was needed.
+Gap 9 regression check: six frontend tests, Vite build and UI06 passed after consolidating editor loading and removing unused bindings.

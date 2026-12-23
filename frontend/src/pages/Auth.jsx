@@ -2,7 +2,6 @@ import { usePreferences } from "../Preferences.jsx";
 import { useEffect, useState, useRef } from "react";
 import { ArrowRight, ArrowLeft, ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { request } from "../api";
-import Welcome from "../Welcome.jsx";
 export function Auth({ mode, setMode, onSuccess, onBack, tell }) {
   const { tr } = usePreferences();
   const [name, setName] = useState(""),

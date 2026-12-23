@@ -89,7 +89,7 @@ function App() {
   async function logout() {
     try {
       await request("/auth/logout", { method: "POST" });
-    } catch (e) {
+    } catch {
       tell(
         tr("Signed out on this device. Server logout could not be confirmed."),
       );

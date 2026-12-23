@@ -8,7 +8,6 @@ import {
   SlidersHorizontal,
   Moon,
   Sun,
-  Settings,
 } from "lucide-react";
 import { request } from "../api";
 import { PageHeading } from "../components/Common.jsx";

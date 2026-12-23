@@ -138,7 +138,7 @@ Useful entry points include `/api/auth/register`, `/api/auth/login`, `/api/auth/
 2. **Gap 6: admin records** — code and additional HTTP test are committed; local HTTP and category editing checks passed. Production verification remains open.
 3. **Gap 7** — App handles navigation and session state. Pages, shared components, dashboard loading and formatting live in frontend/src/{pages,components,hooks,utils}. The API client stays in api.js.
 4. **Gap 8** — backend/src/app.js assembles the API. routes/ groups authentication, finance and administrator handlers. middleware/http.js handles sessions and errors. schemas.js validates records. services/ and repositories/ handle record mutations and shared queries.
-5. **Gap 9: code quality** — remove verified unused/duplicated code without regressions.
+5. **Gap 9** — removed unused imports and redundant profile state. Admin list loads and retries now share one cancellable effect.
 6. **Gap 10: error recovery** — explicit loading/error/empty/retry behavior for financial requests.
 7. **Gap 11: admin totals** — display and test budgets/goals counts and any authorized totals required by course documents.
 8. **Gaps 12–16:** recover exact scope from the original checklist/course materials; **do not invent requirements**.
