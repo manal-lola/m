@@ -57,6 +57,57 @@ export function createApp(db, secret = process.env.JWT_SECRET) {
   app.put(item,auth,safe((req,res)=>{const row=records.update(type,req.user.id,id(req),schema.parse(req.body));return row?res.json(row):res.status(404).json({error:'Record not found'})}));
   app.delete(item,auth,safe((req,res)=>records.delete(type,req.user.id,id(req))?res.status(204).end():res.status(404).json({error:'Record not found'})));
  }
+ // Explicit administrator read/update access for one selected owner's financial records.
+ // Every route checks the current actor's administrator role before accessing data.
+ const adminOwner=req=>{
+  const n=Number(req.params.userId);
+  if(!Number.isSafeInteger(n)||n<1)throw new Error('Invalid ID');
+  return db.prepare('SELECT id FROM users WHERE id=?').get(n)?.id??null;
+ };
+ const adminRecordId=req=>{
+  const n=Number(req.params.recordId);
+  if(!Number.isSafeInteger(n)||n<1)throw new Error('Invalid ID');
+  return n;
+ };
+ for(const [type,schema] of Object.entries({categories:categorySchema,transactions:transactionSchema,budgets:budgetSchema,goals:goalSchema})){
+  const root='/api/admin/users/:userId/'+type;
+  const listSql={
+   categories:'SELECT * FROM categories WHERE user_id=? ORDER BY kind,name',
+   transactions:transactionSelect+' WHERE t.user_id=? ORDER BY t.date DESC,t.id DESC',
+   budgets:budgetSelect+' WHERE b.user_id=? ORDER BY b.month DESC,c.name',
+   goals:'SELECT * FROM savings_goals WHERE user_id=? ORDER BY id DESC',
+  }[type];
+  app.get(root,auth,admin,safe((req,res)=>{
+   const owner=adminOwner(req);
+   if(owner===null)return res.status(404).json({error:'User not found'});
+   // Resolve each detail via the owner's scoped service, including derived budget usage.
+   let rows=db.prepare(listSql).all(owner);
+   const search=String(req.query.search??'').toLowerCase();
+   if(search)rows=rows.filter(row=>String(row.name??row.title??row.category??'').toLowerCase().includes(search));
+   if(type==='transactions'){
+    if(req.query.month!==undefined){if(!validMonth(req.query.month))return res.status(400).json({error:'Invalid month'});rows=rows.filter(row=>row.date.slice(0,7)===req.query.month)}
+    if(req.query.kind!==undefined){if(!['income','expense'].includes(req.query.kind))return res.status(400).json({error:'Invalid kind'});rows=rows.filter(row=>row.kind===req.query.kind)}
+   }
+   if(type==='budgets'&&req.query.month!==undefined){if(!validMonth(req.query.month))return res.status(400).json({error:'Invalid month'});rows=rows.filter(row=>row.month===req.query.month)}
+   return res.json(paginate(rows,req.query));
+  }));
+  app.get(root+'/:recordId',auth,admin,safe((req,res)=>{
+   const owner=adminOwner(req);
+   if(owner===null)return res.status(404).json({error:'User not found'});
+   const row=records.detail(type,owner,adminRecordId(req));
+   return row?res.json(row):res.status(404).json({error:'Record not found'});
+  }));
+  app.put(root+'/:recordId',auth,admin,safe((req,res)=>{
+   const owner=adminOwner(req);
+   if(owner===null)return res.status(404).json({error:'User not found'});
+   const recordId=adminRecordId(req);
+   // Do not leak which other owner possesses an out-of-scope record.
+   if(!records.detail(type,owner,recordId))return res.status(404).json({error:'Record not found'});
+   const row=records.update(type,owner,recordId,schema.parse(req.body));
+   db.prepare('INSERT INTO sessions_audit(user_id,action) VALUES (?,?)').run(req.user.id,'admin_record_update:'+type+':'+owner+':'+recordId);
+   return res.json(row);
+  }));
+ }
  app.use((_req,res)=>res.status(404).json({error:'Route not found'}));
  app.use((err,req,res,next)=>{if(err.httpStatus)return res.status(err.httpStatus).json({error:err.message});if(err.type==='entity.parse.failed')return res.status(400).json({error:'Malformed JSON'});if(err.type==='entity.too.large')return res.status(413).json({error:'Request too large'});if(err instanceof ZodError)return res.status(400).json({error:err.issues.map(x=>x.message).join(', ')});if(err.code?.startsWith('SQLITE_CONSTRAINT'))return res.status(409).json({error:'This record already exists or has invalid data'});if(err.message==='Invalid ID'||err.message?.startsWith('Category does not'))return res.status(400).json({error:err.message});console.error(err);res.status(500).json({error:'Unexpected server error'});});
  return app;
