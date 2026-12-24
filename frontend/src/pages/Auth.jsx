@@ -8,8 +8,14 @@ export function Auth({ mode, setMode, onSuccess, onBack, tell }) {
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [busy, setBusy] = useState(false),
+    [pageLoading, setPageLoading] = useState(true),
     [show, setShow] = useState(false),
     [remember, setRemember] = useState(false);
+  useEffect(() => {
+    setPageLoading(true);
+    const timer = window.setTimeout(() => setPageLoading(false), 450);
+    return () => window.clearTimeout(timer);
+  }, [mode]);
   const valid =
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) &&
     password.length >= 8 &&
@@ -19,6 +25,7 @@ export function Auth({ mode, setMode, onSuccess, onBack, tell }) {
     e.preventDefault();
     if (!valid || busy) return;
     setBusy(true);
+    const startedAt = Date.now();
     try {
       const data = await request(
         "/auth/" + (mode === "register" ? "register" : "login"),
@@ -31,6 +38,9 @@ export function Auth({ mode, setMode, onSuccess, onBack, tell }) {
             remember,
           },
         },
+      );
+      await new Promise((resolve) =>
+        window.setTimeout(resolve, Math.max(0, 1000 - (Date.now() - startedAt))),
       );
       onSuccess({ ...data, remember });
     } catch (e) {
@@ -57,7 +67,7 @@ export function Auth({ mode, setMode, onSuccess, onBack, tell }) {
           <ArrowLeft size={17} /> {tr("Back to home")}
         </button>
       </div>
-      <div className="auth-panel">
+      <div className={"auth-panel" + (busy ? " auth-busy" : "")} aria-busy={busy || pageLoading}>
         <div className="auth-panel-top">
           <span className="auth-symbol">
             m<span>•</span>
@@ -74,7 +84,9 @@ export function Auth({ mode, setMode, onSuccess, onBack, tell }) {
             ? tr("It starts with one small step.")
             : tr("Let’s pick up where you left off.")}
         </p>
-        <form onSubmit={submit}>
+        <form className="auth-form" onSubmit={submit}>
+          <fieldset className="auth-fields" disabled={busy}>
+            <legend className="sr-only">{mode === "register" ? tr("Create account") : tr("Log in")}</legend>
           {mode === "register" && (
             <label>
               {tr("Full name")}
@@ -148,13 +160,26 @@ export function Auth({ mode, setMode, onSuccess, onBack, tell }) {
           >
             {busy ? <><span className="spin spin-sm auth-spinner" aria-hidden="true" />{tr("Please wait...")}</> : <>{mode === "register" ? tr("Create account") : tr("Log in")} <ArrowRight size={17} /></>}
           </button>
+          </fieldset>
+          {busy && (
+            <div className="auth-submit-overlay" role="status" aria-live="polite">
+              <span className="spin auth-submit-spinner" aria-hidden="true" />
+              <strong>{tr(mode === "register" ? "Creating account..." : "Signing in...")}</strong>
+            </div>
+          )}
         </form>
+        {pageLoading && !busy && (
+          <div className="auth-page-loading" role="status" aria-label={tr("Loading sign-in…")}>
+            <span className="spin auth-page-spinner" aria-hidden="true" />
+          </div>
+        )}
         <GoogleSignIn onSuccess={onSuccess} tell={tell} />
         <p className="auth-switch">
           {mode === "register"
             ? tr("Already have an account?")
             : tr("New around here?")}{" "}
           <button
+            disabled={busy || pageLoading}
             onClick={() => setMode(mode === "register" ? "login" : "register")}
           >
             {mode === "register" ? tr("Log in") : tr("Create an account")}
