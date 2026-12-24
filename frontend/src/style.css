@@ -283,11 +283,11 @@
       "left theme notifications account"
       "date date date date";
   }
-  .dash-header-settings {
+  .dash-header.dash-header-settings {
     grid-template-columns: minmax(0, 1fr) 34px 38px;
     grid-template-areas: "left theme account";
   }
-  .dash-header-admin {
+  .dash-header.dash-header-admin {
     grid-template-columns: minmax(0, 1fr) 34px 38px;
     grid-template-areas: "left theme account";
   }
