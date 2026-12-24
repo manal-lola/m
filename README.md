@@ -222,9 +222,9 @@ No additional borrowed source-code attribution is documented in the repository. 
 
 | Member | Name | Role |
 |---|---|---|
-| 1 | Manal Kasmi | |
-| 2 | Sofia Atia Allah | |
-| 3 | Jamila Hilal | |
+| 1 | Manal Kasmi |primary role |
+| 2 | Sofia Atia Allah |frontend and database  |
+| 3 | Jamila Hilal | leader & backend |
 
 ### AI assistance and contribution evidence
 
