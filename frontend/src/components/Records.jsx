@@ -11,6 +11,7 @@ import {
 import { request } from "../api";
 import { MonthPicker, Empty } from "../components/Common.jsx";
 import { fmt, today } from "../utils/format.js";
+import { CategoryIcon } from "./CategoryIcon.jsx";
 export function TransactionTable({
   rows,
   edit,
@@ -48,7 +49,7 @@ export function TransactionTable({
                   </button>
                 </div>
               </td>
-              <td>{t.category || tr("Uncategorized")}</td>
+              <td><span className="category-label"><CategoryIcon name={t.category} />{t.category || tr("Uncategorized")}</span></td>
               <td>
                 {new Date(t.date + "T12:00:00").toLocaleDateString(lang, {
                   month: "short",
@@ -184,7 +185,7 @@ export function RecordDetail({ detail, busy, close, edit }) {
                 {entries.map(([label, value]) => (
                   <div key={label}>
                     <dt>{label}</dt>
-                    <dd>{value}</dd>
+                    <dd>{label === tr("Category") && item.category ? <span className="category-label"><CategoryIcon name={item.category} />{value}</span> : value}</dd>
                   </div>
                 ))}
               </dl>
