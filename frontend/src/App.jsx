@@ -143,6 +143,7 @@ function App() {
             setUser={setUser}
             logout={logout}
             tell={tell}
+            onReady={() => setLoading(false)}
           />
         ) : (
           <Dashboard
@@ -151,6 +152,7 @@ function App() {
             setUser={setUser}
             logout={logout}
             tell={tell}
+            onReady={() => setLoading(false)}
           />
         )
       ) : (
@@ -229,6 +231,7 @@ function App() {
               }}
               onBack={() => navigate("home")}
               onSuccess={(data) => {
+                setLoading(true);
                 setToken(data.token, data.remember);
                 const landing = homeFor(data.user.role);
                 location.hash = landing;
