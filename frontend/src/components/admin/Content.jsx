@@ -6,6 +6,7 @@ import { RecordDetail, RecordModal } from "../Records.jsx";
 import { PageHeading } from "../Common.jsx";
 import { ResourceState, Pagination } from "./Common.jsx";
 import { useResource } from "./useResource.js";
+import { CategoryIcon } from "../CategoryIcon.jsx";
 
 const types = [
   ["transactions", "Transactions"],
@@ -192,7 +193,7 @@ export function AdminContent({ tell }) {
                             disabled={busy}
                             onClick={() => view(row)}
                           >
-                            {rowName(row)}
+                            {type === "categories" && <CategoryIcon name={row.name} />} {rowName(row)}
                           </button>
                         </td>
                         <td>
