@@ -146,12 +146,7 @@ export function Auth({ mode, setMode, onSuccess, onBack, tell }) {
             className="btn btn-dark auth-submit"
             type="submit"
           >
-            {busy
-              ? tr("Please wait...")
-              : mode === "register"
-                ? tr("Create account")
-                : tr("Log in")}{" "}
-            <ArrowRight size={17} />
+            {busy ? <><span className="spin spin-sm auth-spinner" aria-hidden="true" />{tr("Please wait...")}</> : <>{mode === "register" ? tr("Create account") : tr("Log in")} <ArrowRight size={17} /></>}
           </button>
         </form>
         <GoogleSignIn onSuccess={onSuccess} tell={tell} />
