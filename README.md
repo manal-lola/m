@@ -4,9 +4,9 @@
 
 MONETA is a full-stack application for manually recording income and expenses, categorizing transactions, setting monthly spending budgets, tracking savings goals, and reviewing financial summaries. It is a university training project, not a bank: it does **not** connect to bank accounts, transfer money, or provide investment advice. Savings-goal amounts are entered manually and do not automatically change the transaction ledger.
 
-**Deployed site:** https://moneta-web-production-171d6927.up.railway.app/
+**Deployed site:** https://moneta-wallet.up.railway.app/
 **Source:** https://github.com/manal-lola/m
-**Role-workspace branch:** `feature/distinct-user-admin-modes` (not deployed); **default branch:** `main`.
+**Role-workspace branch:** `feature/distinct-user-admin-modes`; **default branch:** `main`.
 
 > **Role-workspace verification on this branch** — 54 combined Node tests and 20 browser checkpoints passed in isolated test databases. The production build passed with a bundle-size warning. See [role acceptance evidence](docs/ROLE_VERIFICATION.md) for raw results, screenshots and reproducible steps; [the test report](docs/TEST_REPORT.md) retains historical baselines.
 
