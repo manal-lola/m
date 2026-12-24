@@ -118,10 +118,6 @@ ADMIN_PASSWORD=LocalDemoOnly-2026!
 
 **These credentials are strictly for local testing. NEVER configure or use them on the live website or in Railway production.** Use a disposable local SQLite database and keep these values out of production settings, screenshots and public demonstrations.
 
-The backend seeds an administrator at startup only when the configured email does not already exist in the users table. It does not replace the password or promote an existing account. An existing administrator can promote a registered account through Users → Edit → Role, then confirm the change.
-
-The project owner reports that attempting to sign in to the live site with the local demo credentials failed. The connected Railway integration exposes production variable names but withholds their values, so this README does not claim an independent value-by-value comparison. Keep the demo credentials out of production regardless.
-
 ## SQLite setup and data preservation
 
 On startup, `backend/src/db.js` opens `DATABASE_PATH`, enables foreign keys and WAL mode, and applies the idempotent `database/schema.sql` DDL. No separate migration command is currently provided. The schema includes users, categories, transactions, budgets, goals, session audit, active sessions, Google identity links and OAuth nonces.
