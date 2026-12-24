@@ -57,7 +57,7 @@ import { fmt, monthNow } from "../utils/format.js";
 import { dashboardRoute } from "../utils/routes.js";
 import { useDashboard } from "../hooks/useDashboard.js";
 const PIE = ["#7150ef", "#ffa75b", "#37c0aa", "#669ff5", "#b7a8f5", "#b0b5c7"];
-export function Dashboard({ user, setUser, logout, tell }) {
+export function Dashboard({ user, setUser, logout, tell, onReady }) {
   const { tr, lang, dark, setDark } = usePreferences();
   const [page, setPage] = useState(() => dashboardRoute(user.role)),
     [month, setMonth] = useState(monthNow()),
@@ -94,6 +94,7 @@ export function Dashboard({ user, setUser, logout, tell }) {
     history,
     refresh,
   } = useDashboard(month, user);
+  useEffect(() => { if (!busy) onReady?.(); }, [busy, onReady]);
   const monthTransactions = transactions.filter((t) =>
     t.date.startsWith(month),
   );
@@ -403,7 +404,7 @@ export function Dashboard({ user, setUser, logout, tell }) {
         <main className="dash-content">
           {busy ? (
             <div className="loading-banner" role="status">
-              <span className="loading-shimmer" />{" "}
+              <span className="spin spin-sm" aria-hidden="true" />{" "}
               {tr("Loading your financial data…")}
             </div>
           ) : failed ? (
