@@ -4,18 +4,18 @@
 
 MONETA is a full-stack application for manually recording income and expenses, categorizing transactions, setting monthly spending budgets, tracking savings goals, and reviewing financial summaries. It is a university training project, not a bank: it does **not** connect to bank accounts, transfer money, or provide investment advice. Savings-goal amounts are entered manually and do not automatically change the transaction ledger.
 
-**Deployed site:** https://moneta-web-production-171d6927.up.railway.app/  
-**Source:** https://github.com/manal-lola/m  
-**Development branch:** `moneta-delivery` (academic documentation and further delivery work); **default branch:** `main`.
+**Deployed site:** https://moneta-web-production-171d6927.up.railway.app/
+**Source:** https://github.com/manal-lola/m
+**Role-workspace branch:** `feature/distinct-user-admin-modes` (not deployed); **default branch:** `main`.
 
-> **Local verification** — 33 backend and 6 frontend tests passed on Node 22. The production build passed with a bundle-size warning. See [the test report](docs/TEST_REPORT.md) for browser checks and the historical 34-test baseline.
+> **Role-workspace verification on this branch** — 54 combined Node tests and 20 browser checkpoints passed in isolated test databases. The production build passed with a bundle-size warning. See [role acceptance evidence](docs/ROLE_VERIFICATION.md) for raw results, screenshots and reproducible steps; [the test report](docs/TEST_REPORT.md) retains historical baselines.
 
 ## Features and current scope
 
 - **Accounts:** registration, login, logout, profile-name and password updates; password hashes are stored with bcrypt; JWTs are tied to revocable database-backed sessions.
 - **Personal records:** user-scoped create/read/update/delete operations for transactions, categories, monthly budgets, and savings goals, with input validation.
 - **Dashboard and reports:** monthly summaries, expense-category totals, six-month history, budget usage, search/filter, pagination, and CSV export. Financial values are derived from stored records; the *public landing-page preview* displays explicitly illustrative figures.
-- **Administrator:** user listing and account management (name, email, role, active/blocked state), plus aggregate counts from the REST API. **Cross-user financial-record list/detail/edit APIs and a basic administrator editor have been added on the development branch, with local HTTP and Chromium evidence in docs/TEST_REPORT.md** (FR-15 / Gap 6).
+- **Separate role workspaces:** normal accounts sign in to their personal dashboard. Administrators sign in to a dedicated Admin workspace with Overview, Users, Content, Activity log and Settings. The admin console supports owner-attributed record inspection, edits and deletion, with confirmation and audit events. Admins can explicitly open their personal workspace. [Role acceptance evidence and setup guide](docs/ROLE_VERIFICATION.md).
 - **Appearance:** English, Arabic with RTL, and Simplified Chinese; persisted browser-side theme and language; illustrated light/dark landing experience.
 
 **Limits** — Google login requires a configured client ID. Real OAuth consent, production deployment of this branch and production data persistence are CAN’T VERIFY. Savings goals support optional target dates. Older databases receive a nullable target_date column on first startup.
@@ -30,7 +30,7 @@ MONETA is a full-stack application for manually recording income and expenses, c
 | Persistence | SQLite via better-sqlite3, Drizzle ORM for record operations, parameterized SQL reporting | `backend/src/db.js`, `backend/src/models/`, `backend/src/repositories/`, `database/schema.sql` |
 | Deployment | Multi-stage Dockerfile on Railway, SQLite file on configured persistent volume | `Dockerfile` |
 
-Relevant source: `frontend/src/App.jsx` contains the current app/dashboard pages; `Welcome.jsx` and `Preferences.jsx` handle the welcome experience and localization. The backend has `app.js` controllers plus record services and repositories. These are still candidates for the architecture refactoring in Gaps 7 and 8.
+Relevant source: `frontend/src/App.jsx` coordinates routing and authentication; dedicated pages live in `frontend/src/pages/`; `Welcome.jsx` and `Preferences.jsx` handle the welcome experience and localization. The backend has `app.js` controllers plus record services and repositories.
 
 ## Requirements
 
@@ -41,7 +41,7 @@ Install **Node.js 22 or newer** and npm. For container deployment, use Docker; R
 ```sh
 git clone https://github.com/manal-lola/m.git
 cd m
-git switch moneta-delivery
+git switch feature/distinct-user-admin-modes
 npm ci
 npm run install:all
 cp backend/.env.example backend/.env
@@ -82,7 +82,7 @@ Before upgrading a legacy savings_goals table, startup creates a private .moneta
 
 ### First-time demo administrator
 
-Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` as local or protected Railway environment variables before startup. The server creates an administrator **only if that email is not already in the users table**. It does not overwrite the password or promote an existing account. Confirm correct role using an isolated local/demo database; do not use real user data in the demo. Never expose admin credentials in screenshots or submissions.
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` as local or protected Railway environment variables before startup. The server creates an administrator **only if that email is not already in the users table**. It does not overwrite the password or promote an existing account. An existing administrator can promote a registered account from Users → Edit → Role, then confirm the change. The promoted account must sign in again. Railway uses the same variables in the service Variables tab; keep them private. See the [role setup and verification guide](docs/ROLE_VERIFICATION.md) for exact steps. Confirm correct role using an isolated local/demo database; do not use real user data in the demo. Never expose admin credentials in screenshots or submissions.
 
 ## Testing and development checks
 

@@ -7,3 +7,6 @@ dist/
 .DS_Store
 coverage/
 .moneta-before-deadlines-*/
+
+# Local browser evidence captures (not published)
+docs/evidence/roles/*.jpg

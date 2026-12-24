@@ -2,6 +2,7 @@ import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import bcrypt from 'bcryptjs';
+import {randomBytes} from 'node:crypto';
 import {openDatabase,seedCategories} from '../src/db.js';
 import {createApp} from '../src/app.js';
 delete process.env.GOOGLE_CLIENT_ID;
@@ -11,7 +12,7 @@ await once(server,'listening');
 after(async()=>{await new Promise(resolve=>server.close(resolve));db.close()});
 const url='http://127.0.0.1:'+server.address().port+'/api';
 let token,second,admin,tx,budget,goal,cat,custom,userId,otherId;
-const password='Test-only-password-123';
+const password=randomBytes(24).toString('base64url');
 async function call(path,method='GET',body,auth=token){const r=await fetch(url+path,{method,headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});const envelope=r.status===204?null:await r.json().catch(()=>null);if(envelope){assert.equal(typeof envelope.code,'number');assert.equal(typeof envelope.message,'string');assert.ok('data' in envelope);assert.equal(envelope.code===0,r.ok)}return {status:r.status,data:envelope?.data??null,envelope}}
 test('health',async()=>assert.equal((await call('/health')).status,200));
 test('registration and validation',async()=>{assert.equal((await call('/auth/register','POST',{name:'Test',email:'bad',password:'short'},null)).status,400);const r=await call('/auth/register','POST',{name:'Alex Test',email:'alex@example.test',password},null);assert.equal(r.status,201);token=r.data.token;userId=r.data.user.id;assert.equal(r.data.user.role,'user');assert.equal((await call('/auth/register','POST',{name:'Alex Test',email:'alex@example.test',password},null)).status,409)});
@@ -96,7 +97,8 @@ test('admin can inspect and edit selected owner records without crossing tenant 
   assert.equal((await call('/admin/users/'+userId+'/'+type+'/'+item.id,'GET',undefined,admin)).status,404);
   assert.equal((await call('/admin/users/'+userId+'/'+type+'/'+item.id,'PUT',change,admin)).status,404);
   assert.equal((await call(path,'POST',change,admin)).status,404);
-  assert.equal((await call(path+'/'+item.id,'DELETE',undefined,admin)).status,404);
+  assert.equal((await call('/admin/users/'+userId+'/'+type+'/'+item.id,'DELETE',undefined,admin)).status,404);
+  assert.equal((await call(path+'/'+item.id,'DELETE',undefined,ownerToken)).status,403);
  }
  assert.equal((await call(base+'/budgets/'+budget.id,'GET',undefined,admin)).data.spent_cents,1200);
  assert.equal((await call(base+'/transactions?month=2026-13','GET',undefined,admin)).status,400);

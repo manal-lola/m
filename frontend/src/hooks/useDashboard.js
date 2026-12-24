@@ -3,10 +3,8 @@ import { request } from "../api";
 export function useDashboard(month, user) {
   const [failed, setFailed] = useState(false);
   const refreshId = useRef(0);
-  const [adminStats, setAdminStats] = useState(null);
   const [history, setHistory] = useState([]);
   const [busy, setBusy] = useState(true);
-  const [users, setUsers] = useState([]);
   const [summary, setSummary] = useState(null);
   const [goals, setGoals] = useState([]);
   const [budgets, setBudgets] = useState([]);
@@ -32,16 +30,6 @@ export function useDashboard(month, user) {
       setCategories(c);
       setBudgets(b);
       setSummary(s);
-      if (user.role === "admin") {
-        const [u, st] = await Promise.all([
-          request("/admin/users"),
-          request("/admin/stats"),
-        ]);
-        if (seq === refreshId.current) {
-          setUsers(u);
-          setAdminStats(st);
-        }
-      }
     } catch {
       if (seq === refreshId.current) setFailed(true);
     } finally {
@@ -53,18 +41,16 @@ export function useDashboard(month, user) {
     return () => {
       refreshId.current++;
     };
-  }, [month, user.role]);
+  }, [month, user.id]);
   return {
     transactions,
     categories,
     budgets,
     goals,
     summary,
-    users,
     busy,
     failed,
     history,
-    adminStats,
     refresh,
   };
 }

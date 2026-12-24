@@ -136,7 +136,9 @@ flowchart TD
  Home --> Register
  Home --> Login
  Register --> Overview
- Login --> Overview
+ Login --> Role{Server account role}
+ Role -->|User| Overview
+ Role -->|Admin| Admin
  Overview --> Transactions
  Transactions --> Detail
  Detail --> Form
@@ -148,18 +150,22 @@ flowchart TD
  Overview --> Categories
  Overview --> Reports
  Overview --> Settings
- Overview -->|admin only| Admin
- Admin --> AccountEdit
- Admin --> OwnerRecords --> EditRecord --> OwnerRecords
+ Admin --> Users --> AccountEdit
+ Admin --> Content --> OwnerRecords --> EditOrDeleteRecord
+ Admin --> ActivityLog
+ Admin --> AdminSettings
+ Admin -->|Personal workspace| Overview
 ```
 
-### Screen designs from the working build
+### Historical screen designs from the working build
+
+For the current dedicated User and Admin workspaces, see [the role verification guide](ROLE_VERIFICATION.md) and its real browser captures.
 
 These Chromium captures show the local React production build at 1280 × 720 with disposable SQLite fixtures. The amounts illustrate one test account. No production records were used.
 
 #### Sign in
 
-Enter account credentials or open registration. Successful sign-in opens the overview.
+Enter account credentials or open registration. Successful sign-in opens the role-specific overview.
 
 ![Sign in screen](screens/login.jpg)
 

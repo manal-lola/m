@@ -1,5 +1,7 @@
 # Moneta test report
 
+**Evidence status:** This report preserves historical baseline results for traceability. The authoritative latest feature-branch results are in [Role Verification](ROLE_VERIFICATION.md), [raw Node TAP output](evidence/roles/node.tap), and [browser checkpoints](evidence/roles/browser.txt). Do not add historical suite counts together or present them as one run.
+
 ## Plan and scope
 
 Run the original suites before refactoring and repeat them after changes. Use real HTTP against Express on loopback with a fresh in-memory SQLite database and fictional accounts. Run validation separately from client request/session checks, which use simulated network responses. Keep production data out of fixtures. Release criteria are no failed or skipped checks, a successful Vite build, and explicit review of changed permissions and error states.
@@ -67,7 +69,7 @@ Severity reflects impact on the demo and user, independent of suite status. Thes
 | B03 | Medium | FR-14. Compare the five fields in admin stats with the three visible cards. Budgets and goals are omitted. | Fixed locally, F23 and UI11 |
 | C01 | Configuration | FR-04. F16 deliberately unsets the Google client. | Live provider login unverified |
 
-No pass is claimed here for real Google consent, production user data, load tolerance or exhaustive browser compatibility. F20 exercises an administrator's **own** records only.
+No pass is claimed here for real Google consent, production user data, load tolerance or exhaustive browser compatibility. F20 is historical evidence for an administrator's own records only. The later feature-branch evidence below separately verifies administrator actions on another owner's records.
 
 ## Development branch verification: administrator scoped records
 
@@ -100,3 +102,39 @@ Gap 9 regression check: six frontend tests, Vite build and UI06 passed after con
 **F25, DB01, UI18 — Pass.** Against isolated SQLite, a nonexistent leap day returned 400. A valid deadline survived an update with that field omitted and cleared on explicit null. A fixture with the legacy schema reopened twice with unchanged ID, owner, name and amounts and an unset date. On a local Chromium goal detail screen, edit the deadline to 2028-02-29, save and reload. The same date appeared. The final combined suite passed 39/39 (33 backend and 6 frontend), the Vite build succeeded and UI06, UI10 and UI11 passed again.
 
 **DB01 release check — Pass.** The migration test also opened the pre-migration SQLite snapshot read-only, confirmed the original 125 saved cents and legacy columns, and found exactly one snapshot after two startups. Combined tests passed 39/39.
+
+
+## Current feature-branch verification — `feature/distinct-user-admin-modes`
+
+**Revision:** `8e80e21` (feature branch based on main `cfe16c0`). This is a separate, later verification run; it supersedes the older local-development counts above for the USER/ADMIN workspace change. All tests use disposable/in-memory SQLite and generated demo credentials. They do not use production records.
+
+### Current automated Node results
+
+The checked-in [raw TAP output](evidence/roles/node.tap) ends with:
+
+```text
+# tests 54
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+```
+
+The 54 count includes nested subtests; do not describe it as 54 separate top-level test files or 54 browser cases. It includes the role workspace suite (R01–R11), money/date/month/password validation, API integration and frontend route/session checks. The seven validation unit cases remain individually identified above (money conversion/precision, invalid money, leap-year acceptance, impossible dates, month range and bcrypt byte limit).
+
+### Current browser acceptance results
+
+The checked-in [browser output](evidence/roles/browser.txt) records 20 successful checkpoints and ends with `BROWSER SUITE PASSED`. These cover normal and administrator login, dashboard separation, personal CRUD for all four modules, reports/settings, direct admin-route redirect, admin API 403, system totals, user management, role/block changes, owner-filtered content management, confirmed deletion, audit log and mobile admin navigation. The exact checkpoint names and outcomes are in that file; the detailed acceptance mapping is in [ROLE_VERIFICATION.md](ROLE_VERIFICATION.md).
+
+### Current bug/defect status
+
+| ID | Original issue | Current feature-branch status | Evidence |
+|---|---|---|---|
+| B01 | No administrator cross-owner record editor (FR-15) | Fixed and verified in isolated tests | R06, R08, B13, B14; `backend/tests/roles.test.js` |
+| B02 | Dashboard failure could resemble zero-valued data (FR-16) | Fixed in earlier local regression; feature-branch code retains error/retry handling | UI10 in historical local report; fresh branch browser evidence does not claim a new outage-injection run |
+| B03 | Admin overview omitted budget and goal counts (FR-14) | Fixed and verified in isolated tests | R06, B10, `/api/admin/stats` |
+| C01 | Real Google OAuth consent depends on external configuration | Open / configuration-dependent | F16 verifies safe behavior when no client is configured; real provider consent is not verified |
+| C02 | JavaScript production bundle exceeds 500 kB warning threshold | Open, non-blocking build warning | [Build output](evidence/roles/build.txt) |
+
+**Interpretation:** The report contains more than 15 explicit functional PASS cases (F01–F21), seven named validation unit checks, a defect table, and current feature-branch automated/browser evidence. A PASS applies only to the named environment and evidence. Real Google consent, production persistence after a future deployment, load tolerance and exhaustive browser compatibility remain unverified.

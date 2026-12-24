@@ -11,6 +11,7 @@ import {
 import { request } from "../api";
 import { MonthPicker, Empty } from "../components/Common.jsx";
 import { fmt, today } from "../utils/format.js";
+import { CategoryIcon } from "./CategoryIcon.jsx";
 export function TransactionTable({
   rows,
   edit,
@@ -48,7 +49,7 @@ export function TransactionTable({
                   </button>
                 </div>
               </td>
-              <td>{t.category || tr("Uncategorized")}</td>
+              <td><span className="category-label"><CategoryIcon name={t.category} />{t.category || tr("Uncategorized")}</span></td>
               <td>
                 {new Date(t.date + "T12:00:00").toLocaleDateString(lang, {
                   month: "short",
@@ -94,7 +95,7 @@ export function TransactionTable({
 }
 export function RecordDetail({ detail, busy, close, edit }) {
   const { tr } = usePreferences();
-  const { type, item } = detail;
+  const { type, item, owner } = detail;
   useEffect(() => {
     const key = (e) => {
       if (e.key === "Escape") close();
@@ -175,10 +176,16 @@ export function RecordDetail({ detail, busy, close, edit }) {
                 {item.title || item.name || item.category}
               </h2>
               <dl>
+                {owner && (
+                  <div>
+                    <dt>{tr("Owner")}</dt>
+                    <dd>{owner}</dd>
+                  </div>
+                )}
                 {entries.map(([label, value]) => (
                   <div key={label}>
                     <dt>{label}</dt>
-                    <dd>{value}</dd>
+                    <dd>{label === tr("Category") && item.category ? <span className="category-label"><CategoryIcon name={item.category} />{value}</span> : value}</dd>
                   </div>
                 ))}
               </dl>
@@ -197,7 +204,16 @@ export function RecordDetail({ detail, busy, close, edit }) {
     </div>
   );
 }
-export function RecordModal({ modal, month, categories, close, saved, tell }) {
+export function RecordModal({
+  modal,
+  month,
+  categories,
+  close,
+  saved,
+  tell,
+  basePath = "",
+  confirmSave = false,
+}) {
   const { tr } = usePreferences();
   const { type, item } = modal;
   const isTx = type === "transactions",
@@ -227,6 +243,12 @@ export function RecordModal({ modal, month, categories, close, saved, tell }) {
   );
   async function save(e) {
     e.preventDefault();
+    if (
+      busy ||
+      (confirmSave &&
+        !window.confirm(tr("Save changes to this account’s financial record?")))
+    )
+      return;
     setBusy(true);
     try {
       const body = isGoal
@@ -252,10 +274,13 @@ export function RecordModal({ modal, month, categories, close, saved, tell }) {
                 date,
                 note,
               };
-      const result = await request("/" + type + (item ? "/" + item.id : ""), {
-        method: item ? "PUT" : "POST",
-        body,
-      });
+      const result = await request(
+        basePath + "/" + type + (item ? "/" + item.id : ""),
+        {
+          method: item ? "PUT" : "POST",
+          body,
+        },
+      );
       saved(result);
     } catch (e) {
       tell(e);
@@ -273,7 +298,9 @@ export function RecordModal({ modal, month, categories, close, saved, tell }) {
       <div className="modal" role="dialog" aria-modal="true">
         <div className="modal-head">
           <div>
-            <span className="eyebrow">{tr("YOUR MONEY SPACE")}</span>
+            <span className="eyebrow">
+              {modal.owner || tr("YOUR MONEY SPACE")}
+            </span>
             <h2>
               {item ? tr("Edit") : tr("Add")}{" "}
               {isTx
@@ -365,8 +392,9 @@ export function RecordModal({ modal, month, categories, close, saved, tell }) {
               ) : (
                 <>
                   <label>
-                    {tr("Category")}
+                    <span className="category-label"><CategoryIcon name={available.find((c) => String(c.id) === String(category))?.name} />{tr("Category")}</span>
                     <select
+                      aria-label={tr("Category")}
                       value={category}
                       required={isBudget}
                       onChange={(e) => setCategory(e.target.value)}

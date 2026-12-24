@@ -41,6 +41,9 @@ Send `Authorization: Bearer <JWT>` for all protected endpoints; no password or h
 | GET | /summary | user/admin | month? | balance_cents,income_cents,expense_cents,by_category,month |
 | GET | /history | user/admin | month | six monthly income/expense totals |
 | GET | /admin/users | admin | — | user list (no hashes) |
+| GET | /admin/users/:id | admin | id | account details (no hashes) |
+| GET | /admin/activity | admin | page?,pageSize? | admin audit events, actor and UTC timestamp |
+| GET | /admin/records/:type | admin | type=categories/transactions/budgets/goals; owner?,search?,page?,pageSize? | records including owner_name, owner_email, user_id |
 | GET | /admin/stats | admin | — | users, active and system financial totals |
 | GET | /admin/users/:userId/totals | admin | positive userId | selected owner financial totals, 404 if absent |
 | PATCH | /admin/users/:id | admin | name?,email?,role?,active? | updated account |
@@ -50,9 +53,10 @@ Send `Authorization: Bearer <JWT>` for all protected endpoints; no password or h
 | GET | /admin/users/:userId/goals | admin | search?,page?,pageSize? | selected owner's goals |
 | GET | /admin/users/:userId/:type/:recordId | admin | type=categories/transactions/budgets/goals | selected owner's single record |
 | PUT | /admin/users/:userId/:type/:recordId | admin | original entity's full update schema | corrected record; owner preserved |
+| DELETE | /admin/users/:userId/:type/:recordId | admin | type and positive owner/record IDs | 204; 404 on owner mismatch |
 
 
-The original personal/account contract has 34 REST endpoints, including 29 protected endpoints. The scoped admin extension adds 13 routes including owner totals, four lists, four detail reads and four updates (47 routes total). Every business entity supports list, detail, creation, update, and deletion. Both roles may manage their own records. Only admins can manage user accounts or read/edit another selected owner's records. The extension deliberately has no cross-user POST or DELETE routes; a non-admin gets 403 and an out-of-scope record gets 404.
+The original personal/account contract has 34 REST endpoints. The administrator extension provides account and record reads, owner-filtered global lists, record updates and deletions, and an activity log. Every entity supports personal CRUD. Only admins can manage other accounts or records. Cross-user POST is intentionally unavailable. A non-admin gets 403 and an out-of-scope record returns 404. Account role, block status and email changes for other accounts revoke affected sessions. The server rejects self-blocking and self-demotion. Admin edits and deletes are logged atomically with the mutation. Deleting a category retains its transactions (uncategorized) and removes its budgets, consistent with the original SQLite foreign keys. The UI explicitly warns about this consequence.
 
 ### Optional pagination
 On four module lists, specifying page or pageSize returns:
