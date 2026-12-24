@@ -1,7 +1,7 @@
 import { usePreferences } from "../../Preferences.jsx";
 export function ResourceState({ resource }) {
   const { tr } = usePreferences();
-  if (resource.loading) return <p role="status">{tr("Loading…")}</p>;
+  if (resource.loading) return <div className="resource-loading" role="status"><span className="spin spin-sm" aria-hidden="true" />{tr("Loading…")}</div>;
   if (resource.error)
     return (
       <div role="alert" className="dash-card">
