@@ -392,7 +392,7 @@ export function RecordModal({
               ) : (
                 <>
                   <label>
-                    {tr("Category")}
+                    <span className="category-label"><CategoryIcon name={available.find((c) => String(c.id) === String(category))?.name} />{tr("Category")}</span>
                     <select
                       aria-label={tr("Category")}
                       value={category}
