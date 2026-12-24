@@ -13,7 +13,7 @@ export function Auth({ mode, setMode, onSuccess, onBack, tell }) {
     [remember, setRemember] = useState(false);
   useEffect(() => {
     setPageLoading(true);
-    const timer = window.setTimeout(() => setPageLoading(false), 450);
+    const timer = window.setTimeout(() => setPageLoading(false), 1200);
     return () => window.clearTimeout(timer);
   }, [mode]);
   const valid =
