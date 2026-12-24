@@ -367,7 +367,10 @@
     "Pagination": "ترقيم الصفحات",
     "Previous": "السابق",
     "Next": "التالي",
-    "Record type": "نوع السجل"
+    "Record type": "نوع السجل",
+    "Signing in...": "جارٍ تسجيل الدخول…",
+    "Creating account...": "جارٍ إنشاء الحساب…",
+    "Loading sign-in…": "جارٍ تحميل صفحة تسجيل الدخول…"
   },
   "zh": {
     "Moneta — Money, made meaningful.": "Moneta — 轻松管理财务",
@@ -737,6 +740,9 @@
     "Pagination": "分页",
     "Previous": "上一页",
     "Next": "下一页",
-    "Record type": "记录类型"
+    "Record type": "记录类型",
+    "Signing in...": "正在登录…",
+    "Creating account...": "正在创建账户…",
+    "Loading sign-in…": "正在加载登录页面…"
   }
 }
