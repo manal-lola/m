@@ -3,6 +3,7 @@
 **T-06 · Software Project Training** · Team: **Manal Kasmi**, **Sofia Atia Allah**, **Jamila Hilal**
 
 MONETA is a full-stack personal finance application for manually recording income and expenses, categorizing transactions, setting monthly spending budgets, tracking savings goals, and reviewing financial summaries. It is a university training project, not a bank: it does **not** connect to bank accounts, transfer money, or provide investment advice. Savings-goal amounts are entered manually and do not automatically change the transaction ledger.
+it also works on the phone check the link below on your phone browser.
 
 **Live application:** https://moneta-wallet.up.railway.app/  
 **Source code:** https://github.com/manal-lola/m
