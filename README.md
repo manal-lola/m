@@ -228,4 +228,4 @@ No additional borrowed source-code attribution is documented in the repository. 
 
 ### AI assistance and contribution evidence
 
-AI assistance was used for development, refactoring, tests, troubleshooting, documentation and the capture of local browser examples. The screen images use isolated test fixtures. AI-assisted work and automated commits do not establish an individual student's contribution. Assess individual work using attributable commits, reviews and each student's explanation.
+AI assistance was used for  tests, troubleshooting. The screen images use isolated test fixtures. AI-assisted work and automated commits do not establish an individual student's contribution. Assess individual work using attributable commits, reviews and each student's explanation.
