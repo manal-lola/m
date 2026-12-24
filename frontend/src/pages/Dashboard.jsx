@@ -1040,11 +1040,7 @@ export function Dashboard({ user, setUser, logout, tell, onReady }) {
                 {categories.map((c) => (
                   <div className="dash-card cat-card" key={c.id}>
                     <div className="category-icon">
-                      {c.kind === "income" ? (
-                        <CategoryIcon name={c.name} size={20} />
-                      ) : (
-                        <CategoryIcon name={c.name} size={20} />
-                      )}
+                      <CategoryIcon name={c.name} size={20} />
                     </div>
                     <div>
                       <h3>
