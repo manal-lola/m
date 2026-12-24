@@ -284,8 +284,8 @@
       "date date date date";
   }
   .dash-header.dash-header-settings {
-    grid-template-columns: minmax(0, 1fr) 34px 38px;
-    grid-template-areas: "left theme account";
+    grid-template-columns: minmax(0, 1fr) 34px 34px 38px;
+    grid-template-areas: "left theme notifications account";
   }
   .dash-header.dash-header-admin {
     grid-template-columns: minmax(0, 1fr) 34px 38px;
