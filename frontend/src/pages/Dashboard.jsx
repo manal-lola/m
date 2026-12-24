@@ -311,95 +311,102 @@ export function Dashboard({ user, setUser, logout, tell, onReady }) {
       </aside>
       <div className="dash-main">
         <div className="scenery" aria-hidden="true" />
-        <header className="dash-header">
-          <button
-            className="dash-mobile-menu"
-            onClick={() => setSidebar(!sidebar)}
-          >
-            <Menu />
-          </button>
-          <button
-            className="desktop-collapse icon-btn"
-            aria-label={tr("Toggle sidebar")}
-            onClick={() => setCollapsed(!collapsed)}
-          >
-            <PanelLeftClose size={20} />
-          </button>
-          <div className="breadcrumb">
-            <span className="admin-badge">
-              {tr(user.role === "admin" ? "Personal workspace" : "User")}
-            </span>{" "}
-            <ChevronRight size={14} />{" "}
-            <strong>
-              {tr(
-                { goals: tr("Savings goals") }[page] ||
-                  page[0].toUpperCase() + page.slice(1),
-              )}
-            </strong>
-          </div>
-          <div className="dash-head-right">
-            <button
-              className="icon-btn"
-              aria-label={tr("Toggle theme")}
-              onClick={() => setDark(!dark)}
-            >
-              {dark ? <Sun size={19} /> : <Moon size={19} />}
-            </button>
-            <button
-              className="icon-btn alert-button"
-              aria-label={tr("Budget alerts")}
-              onClick={() => setAlerts(!alerts)}
-            >
-              <Bell size={19} />
-              {over.length > 0 && <i />}
-            </button>
-            {alerts && (
-              <div className="alert-popover">
-                <strong>{tr("Budget alerts")}</strong>
-                {over.length ? (
-                  over.map((b) => (
-                    <p key={b.id}>
-                      {b.category} {tr("reached its monthly limit.")}
-                    </p>
-                  ))
-                ) : (
-                  <p>{tr("No budget limits reached.")}</p>
-                )}
-              </div>
-            )}
-            <div className="date-controls">
+        <header className={"dash-header " + (page === "settings" ? "dash-header-settings" : "")}>
+          <div className="dash-header-main">
+            <div className="dash-header-left">
               <button
-                className="icon-btn"
-                aria-label={tr("Previous month")}
-                onClick={() => shiftMonth(-1)}
+                className="dash-mobile-menu"
+                onClick={() => setSidebar(!sidebar)}
+                aria-label={tr("Open menu")}
               >
-                <ArrowLeft size={16} />
+                <Menu />
               </button>
-              <MonthPicker value={month} onChange={setMonth} />
               <button
-                className="icon-btn"
-                aria-label={tr("Next month")}
-                onClick={() => shiftMonth(1)}
+                className="desktop-collapse icon-btn"
+                aria-label={tr("Toggle sidebar")}
+                onClick={() => setCollapsed(!collapsed)}
               >
-                <ChevronRight size={17} />
+                <PanelLeftClose size={20} />
+              </button>
+              <div className="breadcrumb">
+                <span className="admin-badge">
+                  {tr(user.role === "admin" ? "Personal workspace" : "User")}
+                </span>{" "}
+                <ChevronRight size={14} />{" "}
+                <strong>
+                  {tr(
+                    { goals: tr("Savings goals") }[page] ||
+                      page[0].toUpperCase() + page.slice(1),
+                  )}
+                </strong>
+              </div>
+            </div>
+            <div className="dash-head-right">
+              <button
+                className="icon-btn dash-theme-control"
+                aria-label={tr("Toggle theme")}
+                onClick={() => setDark(!dark)}
+              >
+                {dark ? <Sun size={19} /> : <Moon size={19} />}
+              </button>
+              <button
+                className="icon-btn alert-button dash-notification-control"
+                aria-label={tr("Budget alerts")}
+                onClick={() => setAlerts(!alerts)}
+              >
+                <Bell size={19} />
+                {over.length > 0 && <i />}
+              </button>
+              {alerts && (
+                <div className="alert-popover">
+                  <strong>{tr("Budget alerts")}</strong>
+                  {over.length ? (
+                    over.map((b) => (
+                      <p key={b.id}>
+                        {b.category} {tr("reached its monthly limit.")}
+                      </p>
+                    ))
+                  ) : (
+                    <p>{tr("No budget limits reached.")}</p>
+                  )}
+                </div>
+              )}
+              {page !== "settings" && (
+                <div className="date-controls">
+                  <button
+                    className="icon-btn"
+                    aria-label={tr("Previous month")}
+                    onClick={() => shiftMonth(-1)}
+                  >
+                    <ArrowLeft size={16} />
+                  </button>
+                  <MonthPicker value={month} onChange={setMonth} />
+                  <button
+                    className="icon-btn"
+                    aria-label={tr("Next month")}
+                    onClick={() => shiftMonth(1)}
+                  >
+                    <ChevronRight size={17} />
+                  </button>
+                </div>
+              )}
+              <button
+                className="user-pill dash-account-control"
+                aria-label={tr("Open account settings")}
+                onClick={() => go("settings")}
+              >
+                <span>{user.name[0].toUpperCase()}</span>
+                <div>
+                  <strong>{user.name}</strong>
+                  <small>
+                    {user.role === "admin"
+                      ? tr("Administrator")
+                      : tr("Personal account")}
+                  </small>
+                </div>
+                <ChevronDown size={15} />
               </button>
             </div>
-            <button
-              className="user-pill"
-              aria-label={tr("Open account settings")}
-              onClick={() => go("settings")}
-            >
-              <span>{user.name[0].toUpperCase()}</span>
-              <div>
-                <strong>{user.name}</strong>
-                <small>
-                  {user.role === "admin"
-                    ? tr("Administrator")
-                    : tr("Personal account")}
-                </small>
-              </div>
-              <ChevronDown size={15} />
-            </button>
           </div>
         </header>
         <main className="dash-content">

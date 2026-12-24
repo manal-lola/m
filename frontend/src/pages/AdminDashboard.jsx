@@ -154,39 +154,43 @@ export function AdminDashboard({ page, user, setUser, logout, tell, onReady }) {
       </aside>
       <div className="dash-main">
         <div className="scenery" aria-hidden="true" />
-        <header className="dash-header">
-          <button
-            className="dash-mobile-menu"
-            aria-label={tr("Open menu")}
-            onClick={() => setSidebar(!sidebar)}
-          >
-            <Menu />
-          </button>
-          <button
-            className="desktop-collapse icon-btn"
-            aria-label={tr("Toggle sidebar")}
-            onClick={() => setCollapsed(!collapsed)}
-          >
-            <PanelLeftClose size={20} />
-          </button>
-          <div className="breadcrumb">
-            <span className="admin-badge">
-              <ShieldCheck size={15} />
-              {tr("Admin")}
-            </span>
-            <ChevronRight size={14} />
-            <strong>{tr(label)}</strong>
-          </div>
-          <div className="dash-head-right">
-            <button
-              className="icon-btn"
-              aria-label={tr("Toggle theme")}
-              onClick={() => setDark(!dark)}
-            >
-              {dark ? <Sun size={19} /> : <Moon size={19} />}
-            </button>
-            <span className="admin-header-user">{user.name}</span>
-            <span className="avatar">{user.name[0].toUpperCase()}</span>
+        <header className="dash-header dash-header-admin">
+          <div className="dash-header-main">
+            <div className="dash-header-left">
+              <button
+                className="dash-mobile-menu"
+                aria-label={tr("Open menu")}
+                onClick={() => setSidebar(!sidebar)}
+              >
+                <Menu />
+              </button>
+              <button
+                className="desktop-collapse icon-btn"
+                aria-label={tr("Toggle sidebar")}
+                onClick={() => setCollapsed(!collapsed)}
+              >
+                <PanelLeftClose size={20} />
+              </button>
+              <div className="breadcrumb">
+                <span className="admin-badge">
+                  <ShieldCheck size={15} />
+                  {tr("Admin")}
+                </span>
+                <ChevronRight size={14} />
+                <strong>{tr(label)}</strong>
+              </div>
+            </div>
+            <div className="dash-head-right">
+              <button
+                className="icon-btn dash-theme-control"
+                aria-label={tr("Toggle theme")}
+                onClick={() => setDark(!dark)}
+              >
+                {dark ? <Sun size={19} /> : <Moon size={19} />}
+              </button>
+              <span className="admin-header-user">{user.name}</span>
+              <span className="avatar dash-account-control">{user.name[0].toUpperCase()}</span>
+            </div>
           </div>
         </header>
         <main className="dash-content">
