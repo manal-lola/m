@@ -124,7 +124,7 @@ function App() {
       navigate("home");
     }
   }
-  if (loading)
+  if (loading && !user)
     return (
       <div className="loading-page">
         <Brand />
@@ -134,6 +134,12 @@ function App() {
   return (
     <>
       <Notice message={notice} onClose={() => setNotice("")} />
+      {loading && user && (
+        <div className="workspace-loading-overlay" role="status" aria-live="polite">
+          <Brand />
+          <div className="spin" />
+        </div>
+      )}
       {user ? (
         workspace.mode === "admin" ? (
           <AdminDashboard
