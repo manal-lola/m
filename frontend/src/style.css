@@ -157,6 +157,7 @@
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(prefers-reduced-motion:reduce){.auth-submit-spinner,.auth-page-spinner{animation-duration:2.5s}}
 
+.dash-header-main{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;min-width:0}.dash-header-left{display:flex;align-items:center;gap:12px;min-width:0}.dash-head-right{display:flex;align-items:center;gap:18px;min-width:0}
 /* Compact dashboard header: two clear rows on narrow phones. */
 @media (min-width: 320px) and (max-width: 430px) {
   .dash-header {
@@ -183,7 +184,6 @@
     display: flex;
     align-items: center;
     gap: 7px;
-    direction: ltr;
   }
   .dash-header-left .dash-mobile-menu {
     flex: 0 0 34px;
