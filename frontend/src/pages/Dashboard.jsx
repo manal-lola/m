@@ -55,6 +55,7 @@ import {
 } from "../components/Records.jsx";
 import { fmt, monthNow } from "../utils/format.js";
 import { dashboardRoute } from "../utils/routes.js";
+import { CategoryIcon } from "../components/CategoryIcon.jsx";
 import { useDashboard } from "../hooks/useDashboard.js";
 const PIE = ["#7150ef", "#ffa75b", "#37c0aa", "#669ff5", "#b7a8f5", "#b0b5c7"];
 export function Dashboard({ user, setUser, logout, tell, onReady }) {
@@ -654,7 +655,7 @@ export function Dashboard({ user, setUser, logout, tell, onReady }) {
                       monthBudgets.map((b, i) => (
                         <div key={b.id}>
                           <div className="budget-line">
-                            <strong>{b.category}</strong>
+                            <strong className="category-label"><CategoryIcon name={b.category} />{b.category}</strong>
                             <small>
                               {fmt(b.spent_cents)} / {fmt(b.amount_cents)}
                             </small>
@@ -799,7 +800,7 @@ export function Dashboard({ user, setUser, logout, tell, onReady }) {
                     <div className="dash-card budget-card" key={b.id}>
                       <div className="budget-top">
                         <div className="category-icon">
-                          <Wallet size={20} />
+                          <CategoryIcon name={b.category} size={20} />
                         </div>
                         <div className="row-actions">
                           <button
@@ -1040,9 +1041,9 @@ export function Dashboard({ user, setUser, logout, tell, onReady }) {
                   <div className="dash-card cat-card" key={c.id}>
                     <div className="category-icon">
                       {c.kind === "income" ? (
-                        <ArrowDownLeft size={20} />
+                        <CategoryIcon name={c.name} size={20} />
                       ) : (
-                        <ArrowUpRight size={20} />
+                        <CategoryIcon name={c.name} size={20} />
                       )}
                     </div>
                     <div>
