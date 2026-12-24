@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity,
   LayoutDashboard,
@@ -34,9 +34,10 @@ const navigation = [
   ["activity", "Activity log", Activity],
   ["settings", "Settings", Settings],
 ];
-function Overview() {
+function Overview({ onReady }) {
   const { tr } = usePreferences();
   const stats = useResource("/admin/stats");
+  useEffect(() => { if (!stats.loading) onReady?.(); }, [stats.loading, onReady]);
   return (
     <>
       <PageHeading
@@ -89,7 +90,7 @@ function Overview() {
     </>
   );
 }
-export function AdminDashboard({ page, user, setUser, logout, tell }) {
+export function AdminDashboard({ page, user, setUser, logout, tell, onReady }) {
   const { tr, dark, setDark } = usePreferences();
   const [sidebar, setSidebar] = useState(false),
     [collapsed, setCollapsed] = useState(false);
@@ -189,7 +190,7 @@ export function AdminDashboard({ page, user, setUser, logout, tell }) {
           </div>
         </header>
         <main className="dash-content">
-          {page === "overview" && <Overview />}
+          {page === "overview" && <Overview onReady={onReady} />}
           {page === "users" && (
             <AdminUsers user={user} setUser={setUser} tell={tell} />
           )}
