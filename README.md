@@ -112,7 +112,7 @@ The checked-in `Dockerfile` builds dependencies, executes tests, builds `fronten
 4. Run the test/build commands above against the intended revision before approving a deployment.
 5. Deploy through the **existing** Railway service. Check its logs, `/api/health`, unauthenticated routes, authenticated user workflows, and authorized admin workflows **after** deployment. Record real observed results; a successful build alone is not proof of successful deployment.
 
-There is no claim here that the latest development-branch revision is deployed, that production health was just checked, or that every browser workflow has passed.
+
 
 ## API reference
 
@@ -136,17 +136,3 @@ Useful entry points include `/api/auth/register`, `/api/auth/login`, `/api/auth/
 
 AI assistance was used for development, refactoring, tests, troubleshooting, documentation and the capture of local browser examples. The screen images use isolated test fixtures. AI-assisted work and automated commits do not establish an individual student's contribution. Assess individual work using attributable commits, reviews and each student's explanation.
 
-### Delivery checklist
-
-1. **Gap 5: README** — this installation/operations/documentation guide.
-2. **Gap 6: admin records** — code and additional HTTP test are committed; local HTTP and category editing checks passed. Production verification remains open.
-3. **Gap 7** — App handles navigation and session state. Pages, shared components, dashboard loading and formatting live in frontend/src/{pages,components,hooks,utils}. The API client stays in api.js.
-4. **Gap 8** — backend/src/app.js assembles the API. routes/ groups authentication, finance and administrator handlers. middleware/http.js handles sessions and errors. schemas.js validates records. services/ and repositories/ handle record mutations and shared queries.
-5. **Gap 9** — removed unused imports and redundant profile state. Admin list loads and retries now share one cancellable effect.
-6. **Gap 10** — loading, failure and retry views protect against misleading financial defaults. See UI10.
-7. **Gap 11** — account search and all-month financial totals for the system and each selected owner. See F23 and UI11.
-8. **Gap 12** — the design report explains optional category references and the 3NF exception. F24 verifies that deletion preserves direction.
-9. **Gap 13** — retain custom components by project owner decision.
-10. **Gap 14** — eight local browser screens and navigation flow in the design report.
-11. **Gap 15** — retired the V3–V6 status notes. The AI-use disclosure above applies to this branch.
-12. **Gap 16** — root, frontend and backend dependency versions are locked. Use npm ci in each package. The Docker build installs the two application packages from their locks.
